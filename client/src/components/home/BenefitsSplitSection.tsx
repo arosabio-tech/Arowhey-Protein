@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { HOMEPAGE_CONTENT } from "@/data/homepageContent";
 import { EDITORIAL_MEDIA_SLOTS } from "@/lib/mediaSlots";
 import { Product } from "@/types/product";
 
@@ -11,43 +12,38 @@ interface BenefitsSplitSectionProps {
 }
 
 export function BenefitsSplitSection({ product }: BenefitsSplitSectionProps) {
-  const descriptionParagraphs = product.description
-    .split("\n\n")
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-
-  const highlightBenefits = product.benefits.slice(0, 5);
+  const { everydayNutrition, dailyRitual, targetedNutrition } = HOMEPAGE_CONTENT;
 
   return (
     <div id="benefits">
-      {/* Band A: 50/50 Editorial Product Intro (White + Full-Bleed Sachet/Pour Photo) */}
+      {/* Section 3: Everyday Protein Nutrition Section */}
       <section className="grid lg:grid-cols-2 bg-surface">
         <div className="flex items-center py-16 px-4 sm:px-8 lg:px-16 xl:px-24">
           <div className="max-w-xl space-y-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-secondary">
-              {product.category}
+              {everydayNutrition.smallHeading}
             </p>
             <h2 className="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.75rem]">
-              Everyday protein nutrition, pre-digested for daily routine
+              {everydayNutrition.heading}
             </h2>
             <div className="space-y-3 text-base leading-relaxed text-ink-secondary">
-              {descriptionParagraphs.slice(0, 2).map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
+              {everydayNutrition.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {product.productTypes.map((type) => (
-                <span
-                  key={type}
+            <ul className="flex flex-wrap gap-2 pt-1" aria-label="Key Highlights">
+              {everydayNutrition.highlights.map((highlight) => (
+                <li
+                  key={highlight}
                   className="rounded-full bg-light px-3.5 py-1 text-xs font-medium text-ink"
                 >
-                  {type}
-                </span>
+                  {highlight}
+                </li>
               ))}
-            </div>
+            </ul>
             <div className="pt-2">
               <ButtonLink href={`/products/${product.slug}`} variant="primary" size="md">
-                Explore Full Details
+                {everydayNutrition.ctaLabel}
               </ButtonLink>
             </div>
           </div>
@@ -64,7 +60,7 @@ export function BenefitsSplitSection({ product }: BenefitsSplitSectionProps) {
         </div>
       </section>
 
-      {/* Band B: 50/50 Photo Collage + Deep Navy Benefits Panel */}
+      {/* Section 4: A Better Daily Protein Ritual */}
       <section className="grid lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-1.5 bg-light p-1.5 lg:p-0 lg:gap-2">
           <div className="relative min-h-[300px] sm:min-h-[420px] lg:min-h-[560px] col-span-1">
@@ -101,11 +97,17 @@ export function BenefitsSplitSection({ product }: BenefitsSplitSectionProps) {
         <div className="flex items-center bg-navy px-6 py-16 text-inverse sm:px-12 lg:px-16 xl:px-20">
           <div className="max-w-lg space-y-6">
             <h2 className="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-inverse sm:text-4xl lg:text-[2.75rem]">
-              A Better Daily Protein Ritual
+              {dailyRitual.heading}
             </h2>
 
+            <div className="space-y-3 text-sm leading-relaxed text-light/90 sm:text-base">
+              {dailyRitual.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+
             <ul className="space-y-4">
-              {highlightBenefits.map((benefit) => (
+              {dailyRitual.benefits.map((benefit) => (
                 <li key={benefit.title} className="flex items-start gap-3.5">
                   <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-navy">
                     <Check className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
@@ -122,36 +124,36 @@ export function BenefitsSplitSection({ product }: BenefitsSplitSectionProps) {
 
             <div className="pt-2">
               <ButtonLink href={`/products/${product.slug}`} variant="light" size="lg">
-                Discover AROWHEY++
+                {dailyRitual.ctaLabel}
               </ButtonLink>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Band C: Complete Supplied Benefits Editorial Grid (Ice Blue Surface, Hairline Rules) */}
+      {/* Section 5: Targeted Nutrition Across Every Serving */}
       <section className="bg-light py-16 sm:py-20">
         <Container className="space-y-12">
           <SectionHeading
-            eyebrow="Supplied Benefits & Features"
-            title="Targeted Nutrition Across Every Serving"
-            description="Every benefit and key feature below is preserved directly from the client-supplied formulation profile."
+            eyebrow={targetedNutrition.smallHeading}
+            title={targetedNutrition.heading}
+            description={targetedNutrition.description}
           />
 
           <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {product.benefits.map((benefit, idx) => (
+            {targetedNutrition.items.map((item) => (
               <article
-                key={benefit.title}
+                key={item.number}
                 className="border-t border-border-strong pt-5 space-y-2"
               >
                 <span className="font-mono text-xs font-semibold text-ink-secondary">
-                  {String(idx + 1).padStart(2, "0")}
+                  {item.number}
                 </span>
                 <h3 className="font-display text-xl font-semibold text-ink">
-                  {benefit.title}
+                  {item.title}
                 </h3>
                 <p className="text-sm leading-relaxed text-ink-secondary">
-                  {benefit.description}
+                  {item.description}
                 </p>
               </article>
             ))}

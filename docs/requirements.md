@@ -56,15 +56,21 @@ This document captures the confirmed technical requirements and delivery phases.
 - Centralized error handling and `/api/v1/health` health-check endpoint
 - Architecture, database schema, and API contract documentation
 
-### Phase 2+: Storefront & Core E-Commerce Features (Pending Approval)
-- Storefront UI and product catalog browsing (pending client product data)
-- User authentication & session management (JWT + HTTP-only cookies)
-- Shopping cart and checkout flows
-- Razorpay payment integration and webhook processing
-- Shiprocket shipping integration and webhook processing
-- Cloudinary media upload integration
-- Admin management features
-- End-to-end testing and deployment configuration
+### Phase 2–3.2 Implemented Scope
+- Single flagship product catalog (`AROWHEY++ Sugar-Free Whey Protein Powder`) with `Chocolate` and `Kesar Elaichi` flavour variants
+- Storefront UI (`/`, `/shop`, `/products/[slug]`, `/cart`) with centralized 4-colour theme (`#43C6D4`, `#02215C`, `#37445C`, `#E3F6FF`)
+- Persistent localStorage shopping cart (`arowhey_cart_v1`) reconciled against backend pricing and availability
+- Mandatory Email + Password customer authentication (`/register`, `/login`, `/forgot-password`, `/reset-password`) backed by `bcryptjs` and JWT HTTP-only cookies
+- Role separation (`customer` vs `admin`/`staff`) and CSRF origin guards on state-changing endpoints
+- Customer delivery address management (`/api/v1/addresses`) with Indian PIN/mobile validation and strict ownership isolation
+- Protected `/checkout` route (unauthenticated users redirect to `/login?next=/checkout` without losing cart items) and authoritative server-side validation (`POST /api/v1/checkout/validate`)
+- Email delivery provider boundary (`EMAIL_PROVIDER`/`EMAIL_FROM`) and Shiprocket serviceability placeholder
+
+### Remaining Phases (Pending Approval)
+- Razorpay payment integration, order creation, and payment webhook processing
+- Live Shiprocket serviceability, courier rates, and shipment webhook processing
+- Cloudinary media upload integration and confirmed variant packaging assets/SKUs/prices
+- Admin management dashboard and end-to-end deployment configuration
 
 ---
 

@@ -3,6 +3,7 @@
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { AddToCartControls } from "@/components/product/AddToCartControls";
 import { BenefitsSection } from "@/components/product/BenefitsSection";
 import { FeatureCards } from "@/components/product/FeatureCards";
 import { FlavourSelector } from "@/components/product/FlavourSelector";
@@ -137,6 +138,12 @@ export function ProductDetailView() {
                 variants={product.variants}
                 selectedSlug={selectedVariant?.slug ?? ""}
                 onSelect={handleSelectFlavour}
+              />
+
+              <AddToCartControls
+                key={selectedVariant?._id ?? "no-variant"}
+                product={product}
+                selectedVariant={selectedVariant}
               />
 
               {selectedVariant && (

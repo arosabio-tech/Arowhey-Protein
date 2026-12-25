@@ -96,9 +96,78 @@ Stores variant-specific attributes linked to a parent `Product` (`productId` -> 
 
 ---
 
-## 4. Planned Collections (Phase 2.2+)
+## 4. `users` Collection (`server/src/models/user.model.ts`)
 
-- `users`: Customer and admin accounts (`name`, `email`, `passwordHash`, `role`, `isActive`, `addresses[]`, `timestamps`)
-- `carts`: Active shopping carts (`userId`, `items[]`, `timestamps`)
+Stores customer and staff/admin accounts with strict role separation and hidden credential fields.
+
+| Field | Type | Notes |
+|---|---|---|
+| `fullName` | `String` | Trimmed (2–100 chars), required |
+| `email` | `String` | Lowercased, trimmed, unique index |
+| `mobileNumber` | `String` | 10-digit Indian mobile (`/^[6-9]\d{9}$/`) |
+| `passwordHash` | `String` | `bcryptjs` hash (`select: false`) |
+| `role` | `String` | `"customer"` \| `"admin"` \| `"staff"` (default `"customer"`) |
+| `isActive` | `Boolean` | Soft activation flag (`default: false` until OTP verification) |
+| `isEmailVerified` | `Boolean` | Customer email verification state (`default: false`) |
+| `emailVerifiedAt` | `Date \| null` | Timestamp of OTP email verification |
+| `tokenVersion` | `Number` | Incremented on password reset to revoke active JWT sessions (`default: 0`) |
+| `passwordResetTokenHash` | `String \| null` | SHA-256 hash of single-use reset authorization (`select: false`) |
+| `passwordResetExpiresAt` | `Date \| null` | Reset token expiry (`select: false`) |
+| `lastLoginAt` | `Date \| null` | Updated on successful login |
+| `createdAt`, `updatedAt` | `Date` | Mongoose `timestamps: true` |
+
+**Indexes on `users`:** `{ email: 1 }` (`unique: true`), `{ role: 1, isActive: 1 }`.
+
+---
+
+## 5. `addresses` Collection (`server/src/models/address.model.ts`)
+
+Stores customer delivery addresses owned strictly by `userId`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `userId` | `ObjectId` | Reference to `User`, indexed |
+| `fullName` | `String` | Recipient full name |
+| `mobileNumber` | `String` | 10-digit Indian mobile number |
+| `houseFlatBuilding` | `String` | House / Flat / Building |
+| `streetAreaLocality` | `String` | Street / Area / Locality |
+| `landmark` | `String` | Optional |
+| `city`, `state` | `String` | City and state |
+| `pinCode` | `String` | 6-digit Indian PIN (`/^[1-9][0-9]{5}$/`) |
+| `isDefault` | `Boolean` | Default checkout address flag |
+| `serviceability` | `Object` | `{ provider: "shiprocket", status: "pending_integration" \| "serviceable" \| "not_serviceable", checkedAt: Date \| null }` |
+| `createdAt`, `updatedAt` | `Date` | Mongoose `timestamps: true` |
+
+**Indexes on `addresses`:** `{ userId: 1, isDefault: -1, updatedAt: -1 }`.
+
+---
+
+## 6. `otpverifications` Collection (`server/src/models/otpVerification.model.ts`)
+
+Stores single-use, purpose-bound 6-digit email OTP verification challenges for customer registration and password recovery. Plaintext OTP codes are never persisted.
+
+| Field | Type | Notes |
+|---|---|---|
+| `userId` | `ObjectId \| null` | Reference to `User` (`default: null`) |
+| `email` | `String` | Normalized lowercase email, required |
+| `purpose` | `String` | `"registration"` \| `"password_reset"`, required |
+| `otpHash` | `String` | HMAC-SHA256 hash of `purpose:email:otp` (`select: false`) |
+| `expiresAt` | `Date` | Challenge expiration (default 5 minutes; checked explicitly during verification) |
+| `attempts` | `Number` | Failed verification attempt counter (`default: 0`) |
+| `maxAttempts` | `Number` | Maximum allowed attempts (`default: 5`) |
+| `lastSentAt` | `Date` | Timestamp of last email dispatch for 60s resend cooldown enforcement |
+| `verifiedAt` | `Date \| null` | Timestamp when challenge was verified and consumed |
+| `consumedAt` | `Date \| null` | Non-null once consumed atomically (`default: null`) |
+| `createdAt`, `updatedAt` | `Date` | Mongoose `timestamps: true` |
+
+**Indexes on `otpverifications`:**
+- `{ expiresAt: 1 }` with `{ expireAfterSeconds: 0 }` (MongoDB TTL cleanup)
+- `{ email: 1, purpose: 1 }` with `{ unique: true, partialFilterExpression: { consumedAt: null } }` (prevents duplicate active challenges per email & purpose)
+
+---
+
+## 7. Planned Collections (Later Phases)
+
+- `carts`: Optional server-persisted shopping carts (`userId`, `items[]`, `timestamps`)
 - `orders`: Placed orders, Razorpay payment metadata, Shiprocket fulfillment metadata (`orderNumber`, `userId`, `items[]`, `totals`, `payment`, `fulfillment`, `orderStatus`, `timestamps`)
 - `webhook_events`: Idempotency log for Razorpay and Shiprocket webhooks (`provider`, `eventId`, `eventType`, `payload`, `processedAt`, `status`)

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { getAvailabilityLabel } from "@/lib/formatters";
+import { HOMEPAGE_CONTENT } from "@/data/homepageContent";
 import { resolveVariantEditorialImage } from "@/lib/mediaSlots";
 import { Product } from "@/types/product";
 
@@ -14,6 +14,7 @@ interface FlavourShowcaseProps {
 }
 
 export function FlavourShowcase({ product }: FlavourShowcaseProps) {
+  const { flavours } = HOMEPAGE_CONTENT;
   const variants = product.variants;
   const [selectedSlug, setSelectedSlug] = useState(variants[0]?.slug ?? "");
 
@@ -26,13 +27,17 @@ export function FlavourShowcase({ product }: FlavourShowcaseProps) {
 
   const backdropUrl = resolveVariantEditorialImage(activeVariant);
   const isKesar = activeVariant.slug.includes("kesar");
+  const flavourCopy =
+    flavours.variants.find((entry) =>
+      activeVariant.slug.toLowerCase().includes(entry.slugMatch),
+    ) ?? flavours.variants[0];
 
   return (
     <section
       aria-label="Flavour showcase"
       className="relative overflow-hidden bg-light text-ink"
     >
-      <div className="relative min-h-[560px] sm:min-h-[620px] flex items-center">
+      <div className="relative min-h-[580px] sm:min-h-[640px] flex items-center">
         <Image
           key={backdropUrl}
           src={backdropUrl}
@@ -52,13 +57,18 @@ export function FlavourShowcase({ product }: FlavourShowcaseProps) {
 
         <Container className="relative z-10 py-16 sm:py-24">
           <div className="ml-auto max-w-xl space-y-6">
-            <div className="space-y-2">
+            <div className="space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-secondary">
-                Two Confirmed Flavours · One Formulation
+                {flavours.smallHeading}
               </p>
               <h2 className="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.85rem]">
-                A Flavour for Your Daily Routine
+                {flavours.heading}
               </h2>
+              <div className="space-y-2 text-sm leading-relaxed text-ink-secondary sm:text-base">
+                {flavours.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
             </div>
 
             {/* Interactive Rounded Pill Tabs */}
@@ -89,21 +99,24 @@ export function FlavourShowcase({ product }: FlavourShowcaseProps) {
             </div>
 
             <div className="space-y-3 border-t border-border-strong pt-5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-display text-2xl font-semibold text-ink">
-                  {activeVariant.flavour}
-                </h3>
-                <span className="text-xs font-medium text-ink-secondary">
-                  {getAvailabilityLabel(activeVariant.availabilityStatus)}
-                </span>
+              <h3 className="font-display text-2xl font-semibold text-ink">
+                {flavourCopy.heading}
+              </h3>
+
+              <div className="space-y-1.5 text-sm leading-relaxed text-ink-secondary">
+                {flavourCopy.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
               </div>
 
-              <p className="text-sm leading-relaxed text-ink-secondary">
-                {activeVariant.netWeight.value} {activeVariant.netWeight.unit} pack ·{" "}
-                {activeVariant.packaging.description} (approx.{" "}
-                {activeVariant.packaging.sachetWeightGrams} g per sachet) ·{" "}
-                {activeVariant.sku ? `SKU: ${activeVariant.sku}` : "SKU pending confirmation"}
-              </p>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl border border-border-subtle bg-surface/85 p-3.5 text-xs sm:grid-cols-3">
+                {flavourCopy.details.map((detail) => (
+                  <div key={detail.label}>
+                    <dt className="font-medium text-ink-muted">{detail.label}</dt>
+                    <dd className="font-semibold text-ink">{detail.value}</dd>
+                  </div>
+                ))}
+              </dl>
 
               <PriceDisplay
                 mrp={activeVariant.mrp}
@@ -121,7 +134,7 @@ export function FlavourShowcase({ product }: FlavourShowcaseProps) {
                 variant="primary"
                 size="lg"
               >
-                Explore {activeVariant.flavour} Pack
+                {flavourCopy.ctaLabel}
               </ButtonLink>
             </div>
           </div>

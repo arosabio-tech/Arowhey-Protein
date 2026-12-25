@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
-type ButtonVariant = "primary" | "light" | "outline" | "ghost";
+type ButtonVariant = "primary" | "light" | "outline" | "outlineInverse" | "ghost";
 type ButtonSize = "sm" | "md" | "lg";
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -11,6 +11,8 @@ const variantClasses: Record<ButtonVariant, string> = {
     "bg-surface text-navy hover:bg-light focus-visible:ring-surface border border-surface",
   outline:
     "bg-transparent text-navy hover:bg-light focus-visible:ring-navy border border-border-strong",
+  outlineInverse:
+    "bg-transparent text-inverse hover:bg-slate/65 focus-visible:ring-light border border-light/40",
   ghost:
     "bg-transparent text-ink-secondary hover:bg-light hover:text-ink focus-visible:ring-navy border border-transparent",
 };

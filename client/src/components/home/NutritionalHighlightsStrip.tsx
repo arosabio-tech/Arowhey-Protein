@@ -1,50 +1,12 @@
 import { Droplets, Dna, FlaskConical, Package, ShieldCheck, Sparkles } from "lucide-react";
-import { Product } from "@/types/product";
+import { HOMEPAGE_CONTENT } from "@/data/homepageContent";
 
-interface NutritionalHighlightsStripProps {
-  product: Product;
-}
-
-export function NutritionalHighlightsStrip({ product }: NutritionalHighlightsStripProps) {
-  const proteinEntry = product.nutritionalInfo.macronutrients.find((m) =>
-    m.name.toLowerCase().includes("whey protein"),
-  );
-  const pepsinEntry = product.nutritionalInfo.otherComponents.find((c) =>
-    c.name.toLowerCase().includes("pepsin"),
-  );
-
-  const items = [
-    {
-      icon: Dna,
-      label: `${
-        proteinEntry
-          ? `${proteinEntry.perServing.value} ${proteinEntry.perServing.unit}`
-          : "13.33 g"
-      } Whey Protein`,
-    },
-    {
-      icon: Sparkles,
-      label: "9 Essential Amino Acids",
-    },
-    {
-      icon: ShieldCheck,
-      label: `${product.nutritionalInfo.vitamins.length} Essential Vitamins`,
-    },
-    {
-      icon: FlaskConical,
-      label: `${product.nutritionalInfo.essentialMinerals.length} Essential Minerals`,
-    },
-    {
-      icon: Droplets,
-      label: pepsinEntry
-        ? `Pepsin (${pepsinEntry.perServing.value} ${pepsinEntry.perServing.unit}/serving)`
-        : "Enhanced Pepsin",
-    },
-    {
-      icon: Package,
-      label: "Sugar-Free · Sweetener-Free",
-    },
-  ];
+export function NutritionalHighlightsStrip() {
+  const icons = [Dna, Sparkles, ShieldCheck, FlaskConical, Droplets, Package];
+  const items = HOMEPAGE_CONTENT.everydayNutrition.highlights.map((label, idx) => ({
+    icon: icons[idx % icons.length],
+    label,
+  }));
 
   const repeatedItems = [...items, ...items];
 

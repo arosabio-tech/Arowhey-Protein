@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { formatCurrency } from "@/lib/formatters";
+import { HOMEPAGE_CONTENT } from "@/data/homepageContent";
 import { EDITORIAL_MEDIA_SLOTS } from "@/lib/mediaSlots";
 import { Product } from "@/types/product";
 
@@ -20,6 +20,7 @@ export function HeroSection({ product }: HeroSectionProps) {
     EDITORIAL_MEDIA_SLOTS.heroChocolate;
 
   const isOfficialHero = Boolean(product.images[0]?.url || firstVariant?.images[0]?.url);
+  const { hero } = HOMEPAGE_CONTENT;
 
   return (
     <section className="relative overflow-hidden bg-light">
@@ -29,7 +30,7 @@ export function HeroSection({ product }: HeroSectionProps) {
           src={heroImageUrl}
           alt={
             isOfficialHero
-              ? product.name
+              ? hero.heading
               : "Editorial chocolate protein shake presentation for AROWHEY++"
           }
           fill
@@ -51,16 +52,18 @@ export function HeroSection({ product }: HeroSectionProps) {
             className="max-w-lg space-y-5"
           >
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-secondary">
-              {product.tagline || "AROWHEY++ — Protein for Every Body"}
+              {hero.smallHeading}
             </p>
 
             <h1 className="font-display text-5xl font-semibold leading-[1.04] tracking-[-0.025em] text-ink lg:text-[3.4rem]">
-              {product.name}
+              {hero.heading}
             </h1>
 
-            <p className="max-w-md text-base leading-relaxed text-ink-secondary sm:text-[17px]">
-              80% concentrated, pre-digested whey protein with enhanced pepsin, 9 essential amino acids, and essential vitamins &amp; minerals in 33.3 g single-serving sachets.
-            </p>
+            <div className="max-w-md space-y-3 text-base leading-relaxed text-ink-secondary sm:text-[17px]">
+              {hero.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <ButtonLink
@@ -69,19 +72,16 @@ export function HeroSection({ product }: HeroSectionProps) {
                 size="lg"
                 className="min-w-[230px]"
               >
-                Explore AROWHEY++
+                {hero.primaryCta}
               </ButtonLink>
               <ButtonLink href="/shop" variant="light" size="lg">
-                View Shop
+                {hero.secondaryCta}
               </ButtonLink>
             </div>
 
-            {firstVariant && (
-              <p className="text-xs font-medium text-ink-secondary">
-                {firstVariant.netWeight.value} {firstVariant.netWeight.unit} ({firstVariant.packaging.description}) · MRP{" "}
-                {formatCurrency(firstVariant.mrp, firstVariant.currency)} · Selling price pending confirmation
-              </p>
-            )}
+            <p className="text-xs font-medium text-ink-secondary">
+              {hero.highlights}
+            </p>
           </motion.div>
         </Container>
       </div>
@@ -90,16 +90,18 @@ export function HeroSection({ product }: HeroSectionProps) {
       <div className="md:hidden bg-light">
         <Container className="pt-10 pb-6 space-y-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-secondary">
-            {product.tagline || "AROWHEY++ — Protein for Every Body"}
+            {hero.smallHeading}
           </p>
 
           <h1 className="font-display text-4xl font-semibold leading-[1.06] tracking-[-0.02em] text-ink">
-            {product.name}
+            {hero.heading}
           </h1>
 
-          <p className="text-sm leading-relaxed text-ink-secondary">
-            80% concentrated, pre-digested whey protein with enhanced pepsin, 9 essential amino acids, and essential vitamins &amp; minerals in 33.3 g single-serving sachets.
-          </p>
+          <div className="space-y-2.5 text-sm leading-relaxed text-ink-secondary">
+            {hero.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
 
           <div className="flex flex-col gap-2.5 pt-1">
             <ButtonLink
@@ -108,19 +110,16 @@ export function HeroSection({ product }: HeroSectionProps) {
               size="lg"
               className="w-full"
             >
-              Explore AROWHEY++
+              {hero.primaryCta}
             </ButtonLink>
             <ButtonLink href="/shop" variant="light" size="md" className="w-full">
-              View Shop
+              {hero.secondaryCta}
             </ButtonLink>
           </div>
 
-          {firstVariant && (
-            <p className="text-[11px] font-medium text-ink-secondary">
-              {firstVariant.netWeight.value} {firstVariant.netWeight.unit} ({firstVariant.packaging.description}) · MRP{" "}
-              {formatCurrency(firstVariant.mrp, firstVariant.currency)} · Selling price pending confirmation
-            </p>
-          )}
+          <p className="text-[11px] font-medium text-ink-secondary">
+            {hero.highlights}
+          </p>
         </Container>
 
         <div className="relative aspect-[16/10] w-full">
@@ -128,7 +127,7 @@ export function HeroSection({ product }: HeroSectionProps) {
             src={heroImageUrl}
             alt={
               isOfficialHero
-                ? product.name
+                ? hero.heading
                 : "Editorial chocolate protein shake presentation for AROWHEY++"
             }
             fill

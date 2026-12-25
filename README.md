@@ -64,7 +64,9 @@ Variables:
 - `CORS_ORIGIN` — Allowed frontend origin(s), comma-separated (default: `http://localhost:3000`)
 - `RATE_LIMIT_WINDOW_MS` — Rate-limit window in milliseconds (default: `900000`)
 - `RATE_LIMIT_MAX` — Max requests per window per IP (default: `100`)
-- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN` — *(Phase 2+)* JWT auth settings
+- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN` — JWT authentication settings
+- `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` — Backend-only Brevo Transactional Email settings for 6-digit registration & password reset OTPs (required in production; never expose in Vercel/frontend env)
+- `OTP_EXPIRY_MINUTES`, `OTP_RESEND_COOLDOWN_SECONDS`, `OTP_MAX_ATTEMPTS`, `OTP_HASH_SECRET` — OTP validity (default `5` min), cooldown (`60` s), max attempts (`5`), and HMAC secret override
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — *(Phase 2+)* Cloudinary credentials
 - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` — *(Phase 2+)* Razorpay credentials
 - `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_WEBHOOK_TOKEN` — *(Phase 2+)* Shiprocket credentials

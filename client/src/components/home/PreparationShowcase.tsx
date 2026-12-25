@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { HOMEPAGE_CONTENT } from "@/data/homepageContent";
 import { EDITORIAL_MEDIA_SLOTS } from "@/lib/mediaSlots";
 import { Product } from "@/types/product";
 
@@ -9,26 +10,20 @@ interface PreparationShowcaseProps {
 }
 
 export function PreparationShowcase({ product }: PreparationShowcaseProps) {
-  const prepVisuals = [
+  const { preparation } = HOMEPAGE_CONTENT;
+
+  const stepMedia = [
     {
-      step: "1. Take one 33.3 g sachet",
-      detail: product.preparationInstructions[0] || "Take one sachet (33.3 g) of AROWHEY++ per serving.",
       image: EDITORIAL_MEDIA_SLOTS.prepStep1,
-      alt: "Opening a single-serving 33.3 g sachet over a glass",
+      alt: "Taking a glass or mug with lukewarm milk or water",
     },
     {
-      step: "2. Mix with warm or plain water or milk",
-      detail: product.preparationInstructions[2] || "Mix with warm or plain water or milk, as preferred.",
       image: EDITORIAL_MEDIA_SLOTS.prepStep2,
-      alt: "Pouring milk into protein powder in a glass",
+      alt: "Emptying one 33.3g AROWHEY++ sachet into the glass or mug",
     },
     {
-      step: "3. Stir or shake until dissolved",
-      detail:
-        product.preparationInstructions[3] ||
-        "Stir or shake thoroughly until completely dissolved.",
       image: EDITORIAL_MEDIA_SLOTS.prepStep3,
-      alt: "Smoothly mixed protein shake ready to enjoy",
+      alt: "Stirring thoroughly until the protein powder is properly mixed",
     },
   ];
 
@@ -36,13 +31,17 @@ export function PreparationShowcase({ product }: PreparationShowcaseProps) {
     <section id="prepare" className="bg-surface py-16 sm:py-20 border-b border-border-subtle">
       <Container>
         <div className="grid items-center gap-10 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-4">
+          <div className="space-y-4 lg:col-span-4">
             <h2 className="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.65rem]">
-              Three Simple Steps to Prepare
+              {preparation.heading}
             </h2>
             <p className="text-base leading-relaxed text-ink-secondary">
-              {product.servingRecommendations.recommendedUsage}
+              {preparation.intro}
             </p>
+            <div className="rounded-xl border border-border-subtle bg-light/65 p-3.5 text-sm leading-relaxed text-ink-secondary">
+              <p className="font-semibold text-ink">{preparation.usageLabel}</p>
+              <p className="mt-1">{preparation.usageText}</p>
+            </div>
             <div className="pt-1">
               <ButtonLink
                 href={`/products/${product.slug}`}
@@ -50,26 +49,26 @@ export function PreparationShowcase({ product }: PreparationShowcaseProps) {
                 size="lg"
                 className="w-full sm:w-auto"
               >
-                See Full Directions
+                {preparation.ctaLabel}
               </ButtonLink>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 sm:gap-5 lg:col-span-8">
-            {prepVisuals.map((item) => (
-              <div key={item.step} className="space-y-2.5">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-5 lg:col-span-8">
+            {preparation.steps.map((item, idx) => (
+              <div key={item.stepTitle} className="space-y-2.5">
                 <div className="relative aspect-square w-full overflow-hidden rounded-sm bg-light">
                   <Image
-                    src={item.image}
-                    alt={item.alt}
+                    src={stepMedia[idx].image}
+                    alt={stepMedia[idx].alt}
                     fill
-                    sizes="(max-width: 1024px) 33vw, 22vw"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 22vw"
                     className="object-cover"
                   />
                 </div>
-                <p className="text-xs font-semibold text-ink sm:text-sm">{item.step}</p>
-                <p className="hidden text-xs leading-relaxed text-ink-secondary sm:block">
-                  {item.detail}
+                <h3 className="text-sm font-semibold text-ink">{item.stepTitle}</h3>
+                <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                  {item.description}
                 </p>
               </div>
             ))}

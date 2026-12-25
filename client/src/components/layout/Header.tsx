@@ -1,10 +1,15 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
+import {
+  HeaderAuthControl,
+  MobileAuthLinks,
+} from "@/components/layout/HeaderAuthControl";
 import { Container } from "@/components/ui/Container";
+import { useCartCount } from "@/hooks/useCart";
 
 const DEFAULT_PRODUCT_PATH = "/products/arowhey-sugar-free-whey-protein-powder";
 
@@ -20,7 +25,7 @@ function DesktopNavLinksWithActiveState() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-8">
+    <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5 xl:gap-7">
       {NAV_LINKS.map((link) => {
         const isActive =
           link.href === "/"
@@ -31,7 +36,7 @@ function DesktopNavLinksWithActiveState() {
           <Link
             key={link.href}
             href={link.href}
-            className={`text-sm font-medium transition-colors ${
+            className={`whitespace-nowrap text-sm font-medium transition-colors ${
               isActive
                 ? "text-ink underline underline-offset-8 decoration-2 decoration-primary"
                 : "text-ink-secondary hover:text-ink"
@@ -47,17 +52,38 @@ function DesktopNavLinksWithActiveState() {
 
 function DesktopNavLinksFallback() {
   return (
-    <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-8">
+    <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5 xl:gap-7">
       {NAV_LINKS.map((link) => (
         <Link
           key={link.href}
           href={link.href}
-          className="text-sm font-medium text-ink-secondary hover:text-ink transition-colors"
+          className="whitespace-nowrap text-sm font-medium text-ink-secondary hover:text-ink transition-colors"
         >
           {link.label}
         </Link>
       ))}
     </nav>
+  );
+}
+
+function HeaderCartButton() {
+  const { count } = useCartCount();
+
+  return (
+    <Link
+      href="/cart"
+      aria-label={`Shopping cart, ${count} ${count === 1 ? "item" : "items"}`}
+      className="relative inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border-subtle bg-surface px-3 text-sm font-medium text-ink transition-colors hover:bg-light"
+    >
+      <ShoppingBag className="h-4 w-4 text-ink" aria-hidden="true" />
+      <span className="hidden sm:inline">Cart</span>
+      <span
+        data-testid="header-cart-count"
+        className="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-navy px-1.5 font-mono text-[11px] font-semibold text-inverse"
+      >
+        {count}
+      </span>
+    </Link>
   );
 }
 
@@ -84,6 +110,20 @@ export function Header() {
         </Suspense>
 
         <div className="flex items-center gap-2.5">
+          <Suspense
+            fallback={
+              <Link
+                href="/account"
+                className="hidden h-10 items-center justify-center rounded-lg border border-border-subtle bg-surface px-3 text-sm font-medium text-ink lg:inline-flex"
+              >
+                Account
+              </Link>
+            }
+          >
+            <HeaderAuthControl />
+          </Suspense>
+          <HeaderCartButton />
+
           <Link
             href="/shop"
             className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-navy transition-colors hover:bg-primary-hover"
@@ -97,7 +137,7 @@ export function Header() {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -111,7 +151,7 @@ export function Header() {
       {mobileMenuOpen && (
         <div
           id="mobile-navigation"
-          className="border-t border-border-subtle bg-surface md:hidden"
+          className="border-t border-border-subtle bg-surface lg:hidden"
         >
           <Container className="flex flex-col gap-1 py-4">
             {NAV_LINKS.map((link) => (
@@ -124,6 +164,26 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
+            <Link
+              href="/cart"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-light hover:text-ink"
+            >
+              Cart
+            </Link>
+            <Suspense
+              fallback={
+                <Link
+                  href="/account"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-light hover:text-ink"
+                >
+                  Account
+                </Link>
+              }
+            >
+              <MobileAuthLinks onNavigate={() => setMobileMenuOpen(false)} />
+            </Suspense>
             <div className="mt-2 border-t border-border-subtle pt-3">
               <Link
                 href="/shop"

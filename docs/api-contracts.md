@@ -181,12 +181,41 @@ Returns active variants for a published, active product.
 
 ---
 
-## 3. Planned Endpoint Groups (Phase 2.2+ — Not Yet Implemented)
+## 3. Customer Authentication, Address & Checkout Endpoints (Phase 3.2)
+
+All browser auth cookies (`arowhey_access_token` at path `/`, `arowhey_refresh_token` at path `/api/v1/auth`) are `HttpOnly`, `SameSite=Lax`, and `Secure` in production. State-changing routes enforce `csrfOriginGuard` (`Origin` / `Referer` / `Sec-Fetch-Site`). Client-supplied user IDs or prices are never trusted; identity is derived strictly from the verified JWT session.
+
+### Auth Routes (`/api/v1/auth`)
+- `POST /api/v1/auth/register` *(IP + email rate-limited)*: Validates customer registration, rejects verified duplicates (`409`), creates/updates an unverified customer record (`isEmailVerified: false`, `isActive: false`), stores an HMAC-hashed 6-digit `registration` OTP, delivers it via Brevo, and returns `{ verificationRequired: true, email, expiresInMinutes, resendCooldownSeconds }` (zero auth cookies issued prior to verification).
+- `POST /api/v1/auth/verify-registration-otp` *(IP + email rate-limited)*: Verifies the 6-digit `registration` OTP atomically (expiry + max attempts), activates the customer (`isEmailVerified: true`, `isActive: true`), sets auth cookies, and returns `{ user }`.
+- `POST /api/v1/auth/resend-registration-otp` *(IP + email rate-limited)*: Enforces 60-second cooldown (`429`), invalidates previous `registration` OTPs, issues a fresh 6-digit code, and sends via Brevo.
+- `POST /api/v1/auth/login` *(rate-limited)*: Verifies credentials, blocks unverified accounts (`403`) after valid password check, returns uniform `401` on invalid credentials without leaking email existence, sets auth cookies, returns `{ user }`.
+- `POST /api/v1/auth/logout`: Clears auth and reset-authorization cookies (`200`).
+- `POST /api/v1/auth/refresh` *(rate-limited)*: Rotates access and refresh cookies using `arowhey_refresh_token` and checks `tokenVersion`.
+- `GET /api/v1/auth/me` *(authenticated)*: Returns `{ user }`.
+- `POST /api/v1/auth/forgot-password` *(IP + email rate-limited)*: Generates a 6-digit `password_reset` OTP for eligible verified accounts, sends via Brevo, and always returns the generic response `"If an account exists for this email, a verification code has been sent."`.
+- `POST /api/v1/auth/verify-reset-otp` *(IP + email rate-limited)*: Atomically verifies the `password_reset` OTP and sets a single-use HTTP-only reset authorization cookie (`arowhey_reset_auth` scoped to `/api/v1/auth/reset-password`) without exposing any token in JSON.
+- `POST /api/v1/auth/reset-password` *(rate-limited)*: Verifies `arowhey_reset_auth` cookie bound to `email`, hashes new password, increments `tokenVersion` (revoking all existing JWT sessions), clears cookies (`200`).
+
+### Delivery Address Routes (`/api/v1/addresses`) — Customer Only (`authenticate` + `requireRole("customer")`)
+- `GET /api/v1/addresses`: Lists only addresses belonging to `req.user.id`.
+- `POST /api/v1/addresses`: Creates an Indian delivery address (`fullName`, `mobileNumber`, `houseFlatBuilding`, `streetAreaLocality`, optional `landmark`, `city`, `state`, 6-digit `pinCode`, `isDefault`) with Shiprocket serviceability placeholder (`status: "pending_integration"`).
+- `PATCH /api/v1/addresses/:addressId`: Updates an owned address (`404` if not owned by customer).
+- `DELETE /api/v1/addresses/:addressId`: Deletes an owned address (`404` if not owned by customer) and reassigns `isDefault` if needed.
+
+### Checkout Validation Route (`/api/v1/checkout`) — Customer Only (`authenticate` + `requireRole("customer")`)
+- `POST /api/v1/checkout/validate`: Validates `{ addressId, items: [{ variantId, quantity }] }` against MongoDB:
+  - Enforces customer ownership of `addressId` (`404` otherwise).
+  - Verifies active variants under published active products, stock availability (`409` on out-of-stock/insufficient stock), and confirmed selling prices (`422` when `sellingPrice` or `stockQuantity` is `pending_confirmation`).
+  - Computes authoritative `mrpTotal`, `subtotal`, and `savingsTotal` server-side, attaches Shiprocket shipping placeholder (`amount: null`), and sets `orderCreationAllowed: false` until Razorpay/Shiprocket phases.
+
+---
+
+## 4. Planned Endpoint Groups (Later Phases)
 
 | Group | Base Route | Notes |
 |---|---|---|
-| Authentication | `/api/v1/auth` | Register, login, logout, refresh/current user (JWT + HTTP-only cookies) |
-| Cart | `/api/v1/cart` | Cart retrieval and item quantity mutations |
-| Orders & Checkout | `/api/v1/orders`, `/api/v1/payments` | Order creation, Razorpay order verification |
-| Admin | `/api/v1/admin` | Protected product, variant, order, and media management |
+| Orders & Payments | `/api/v1/orders`, `/api/v1/payments` | Order placement and Razorpay order/signature verification |
+| Shipping | `/api/v1/shipping` | Live Shiprocket PIN serviceability & shipment booking |
+| Admin | `/api/v1/admin` | Protected (`requireRole("admin", "staff")`) catalog, inventory, and order management |
 | Webhooks | `/api/v1/webhooks/razorpay`, `/api/v1/webhooks/shiprocket` | Signature-verified asynchronous event handlers |

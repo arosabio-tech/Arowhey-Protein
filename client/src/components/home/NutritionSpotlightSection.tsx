@@ -1,51 +1,37 @@
+"use client";
+
 import Image from "next/image";
-import { NutritionTable } from "@/components/product/NutritionTable";
+import { useState } from "react";
+import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { HOMEPAGE_CONTENT } from "@/data/homepageContent";
 import { EDITORIAL_MEDIA_SLOTS } from "@/lib/mediaSlots";
-import { Product } from "@/types/product";
 
-interface NutritionSpotlightSectionProps {
-  product: Product;
-}
+type NutritionCategory = "all" | "macronutrients" | "vitamins" | "minerals" | "other";
 
-export function NutritionSpotlightSection({ product }: NutritionSpotlightSectionProps) {
-  const protein = product.nutritionalInfo.macronutrients.find((m) =>
-    m.name.toLowerCase().includes("whey protein"),
-  );
-  const sugar = product.nutritionalInfo.macronutrients.find(
-    (m) => m.name.toLowerCase() === "sugar",
-  );
-  const micronutrientCount =
-    product.nutritionalInfo.vitamins.length +
-    product.nutritionalInfo.essentialMinerals.length;
+export function NutritionSpotlightSection() {
+  const { nutritionOverview, nutritionTables } = HOMEPAGE_CONTENT;
+  const [activeTab, setActiveTab] = useState<NutritionCategory>("all");
 
-  const stats = [
-    {
-      value: protein
-        ? `${protein.perServing.value}${protein.perServing.unit}`
-        : "13.33g",
-      label: "Whey Protein\nPer Serving",
-    },
-    {
-      value: sugar ? `${sugar.perServing.value}${sugar.perServing.unit}` : "0g",
-      label: "Added Sugar\nFormulation",
-    },
-    {
-      value: `${micronutrientCount}`,
-      label: "Vitamins &\nMinerals",
-    },
-    {
-      value: `${product.nutritionalInfo.servingSize.value}${product.nutritionalInfo.servingSize.unit}`,
-      label: "Single-Serving\nSachet",
-    },
+  const tabs: Array<{ key: NutritionCategory; label: string }> = [
+    { key: "all", label: "All Nutrients" },
+    { key: "macronutrients", label: "Macronutrients" },
+    { key: "vitamins", label: "Vitamins" },
+    { key: "minerals", label: "Essential Minerals" },
+    { key: "other", label: "Other Components" },
   ];
+
+  const showMacros = activeTab === "all" || activeTab === "macronutrients";
+  const showVitamins = activeTab === "all" || activeTab === "vitamins";
+  const showMinerals = activeTab === "all" || activeTab === "minerals";
+  const showOther = activeTab === "all" || activeTab === "other";
 
   return (
     <div id="nutrition">
-      {/* Studio Flat-Lay Spotlight */}
+      {/* Section 9: Studio Flat-Lay Nutrition Overview */}
       <section className="relative overflow-hidden bg-surface">
-        <div className="relative min-h-[500px] sm:min-h-[560px] flex items-center">
+        <div className="relative min-h-[520px] sm:min-h-[580px] flex items-center">
           <Image
             src={EDITORIAL_MEDIA_SLOTS.ingredientsFlatlay}
             alt="Natural protein powder, cacao nibs, saffron strands, green cardamom pods, and milk"
@@ -56,50 +42,243 @@ export function NutritionSpotlightSection({ product }: NutritionSpotlightSection
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-l from-surface/98 via-surface/88 to-transparent lg:via-surface/65"
+            className="absolute inset-0 bg-gradient-to-l from-surface/98 via-surface/90 to-transparent lg:via-surface/72"
           />
 
           <Container className="relative z-10 py-16 sm:py-20">
-            <div className="ml-auto max-w-xl space-y-6 text-left lg:text-center">
+            <div className="ml-auto max-w-2xl space-y-6 text-left lg:text-center">
               <div className="space-y-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-secondary">
-                  Transparent Label Data
+                  {nutritionOverview.smallHeading}
                 </p>
                 <h2 className="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-4xl lg:text-[2.85rem]">
-                  Complete Nutrition Per Serving &amp; Per 100 g
+                  {nutritionOverview.heading}
                 </h2>
-                <p className="text-base leading-relaxed text-ink-secondary">
-                  {product.nutritionalInfo.rdaNote}
-                </p>
+                <div className="space-y-2 text-base leading-relaxed text-ink-secondary">
+                  {nutritionOverview.paragraphs.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
               </div>
 
-              {/* Vertical Hairline-Separated Macro Callouts */}
-              <div className="grid grid-cols-2 gap-y-5 divide-border-strong pt-2 sm:grid-cols-4 sm:divide-x">
-                {stats.map((stat) => (
-                  <div key={stat.label} className="px-3 text-center">
-                    <p className="font-display text-3xl font-semibold text-ink sm:text-[2.1rem]">
-                      {stat.value}
-                    </p>
-                    <p className="mt-1 whitespace-pre-line text-xs leading-snug text-ink-secondary">
-                      {stat.label}
-                    </p>
-                  </div>
-                ))}
+              <div className="space-y-3 pt-1">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                  {nutritionOverview.statsHeading}
+                </h3>
+                <div className="grid grid-cols-2 gap-4 rounded-xl border border-border-subtle bg-surface/85 p-4 sm:grid-cols-4">
+                  {nutritionOverview.stats.map((stat) => (
+                    <div key={stat.label} className="px-2 py-1 text-center">
+                      <p className="font-display text-2xl font-semibold text-ink sm:text-3xl">
+                        {stat.value}
+                      </p>
+                      <p className="mt-1 text-xs leading-snug text-ink-secondary">
+                        {stat.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-1 flex lg:justify-center">
+                <ButtonLink href="#nutrition-facts" variant="primary" size="md">
+                  {nutritionOverview.ctaLabel}
+                </ButtonLink>
               </div>
             </div>
           </Container>
         </div>
       </section>
 
-      {/* Full Structured Nutrition Facts Tables */}
-      <section className="bg-light py-16 sm:py-20 border-b border-border-subtle">
-        <Container className="space-y-10">
+      {/* Section 10: Complete Nutrition Facts Tables */}
+      <section
+        id="nutrition-facts"
+        className="bg-light py-16 sm:py-20 border-b border-border-subtle"
+      >
+        <Container className="space-y-8">
           <SectionHeading
-            eyebrow="Nutrition Facts"
-            title="Macronutrients, Vitamins, Minerals & Other Components"
-            description="All figures and units preserved verbatim from the supplied product label."
+            eyebrow={nutritionTables.smallHeading}
+            title={nutritionTables.heading}
+            description={nutritionTables.description}
           />
-          <NutritionTable nutritionalInfo={product.nutritionalInfo} />
+
+          <div
+            role="tablist"
+            aria-label="Nutritional information categories"
+            className="flex flex-wrap gap-2"
+          >
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    isActive
+                      ? "bg-navy text-inverse"
+                      : "bg-surface text-ink border border-border-subtle hover:border-navy/40"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-2">
+            {showMacros && (
+              <div className="overflow-hidden border-t-2 border-navy bg-surface">
+                <div className="border-b border-border-subtle bg-navy px-5 py-3.5">
+                  <h3 className="font-display text-lg font-semibold text-inverse">
+                    Macronutrients
+                  </h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-border-subtle bg-light/60 text-xs font-semibold uppercase tracking-wider text-ink">
+                        <th scope="col" className="px-5 py-3">
+                          Component
+                        </th>
+                        <th scope="col" className="px-5 py-3 text-right">
+                          Per 100g
+                        </th>
+                        <th scope="col" className="px-5 py-3 text-right">
+                          Per 33.3g
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border-subtle">
+                      {nutritionTables.macronutrients.map((row) => (
+                        <tr key={row.component} className="hover:bg-light/40">
+                          <td className="px-5 py-3 font-medium text-ink">
+                            {row.component}
+                          </td>
+                          <td className="px-5 py-3 text-right font-mono text-xs text-ink-secondary">
+                            {row.per100g}
+                          </td>
+                          <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-ink">
+                            {row.per33g}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {showVitamins && (
+              <div className="overflow-hidden border-t-2 border-navy bg-surface">
+                <div className="border-b border-border-subtle bg-navy px-5 py-3.5">
+                  <h3 className="font-display text-lg font-semibold text-inverse">
+                    Vitamins
+                  </h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-border-subtle bg-light/60 text-xs font-semibold uppercase tracking-wider text-ink">
+                        <th scope="col" className="px-5 py-3">
+                          Vitamin
+                        </th>
+                        <th scope="col" className="px-5 py-3 text-right">
+                          Per 33.3g Serving
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border-subtle">
+                      {nutritionTables.vitamins.map((row) => (
+                        <tr key={row.name} className="hover:bg-light/40">
+                          <td className="px-5 py-3 font-medium text-ink">{row.name}</td>
+                          <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-ink">
+                            {row.perServing}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {showMinerals && (
+              <div className="overflow-hidden border-t-2 border-navy bg-surface">
+                <div className="border-b border-border-subtle bg-navy px-5 py-3.5">
+                  <h3 className="font-display text-lg font-semibold text-inverse">
+                    Essential Minerals
+                  </h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-border-subtle bg-light/60 text-xs font-semibold uppercase tracking-wider text-ink">
+                        <th scope="col" className="px-5 py-3">
+                          Mineral
+                        </th>
+                        <th scope="col" className="px-5 py-3 text-right">
+                          Per 33.3g Serving
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border-subtle">
+                      {nutritionTables.minerals.map((row) => (
+                        <tr key={row.name} className="hover:bg-light/40">
+                          <td className="px-5 py-3 font-medium text-ink">{row.name}</td>
+                          <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-ink">
+                            {row.perServing}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {showOther && (
+              <div className="overflow-hidden border-t-2 border-navy bg-surface">
+                <div className="border-b border-border-subtle bg-navy px-5 py-3.5">
+                  <h3 className="font-display text-lg font-semibold text-inverse">
+                    Other Components
+                  </h3>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-border-subtle bg-light/60 text-xs font-semibold uppercase tracking-wider text-ink">
+                        <th scope="col" className="px-5 py-3">
+                          Component
+                        </th>
+                        <th scope="col" className="px-5 py-3 text-right">
+                          Per 33.3g Serving
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border-subtle">
+                      {nutritionTables.otherComponents.map((row) => (
+                        <tr key={row.name} className="hover:bg-light/40">
+                          <td className="px-5 py-3 font-medium text-ink">{row.name}</td>
+                          <td className="px-5 py-3 text-right font-mono text-xs font-semibold text-ink">
+                            {row.perServing}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <p className="border-l-2 border-primary pl-4 text-xs leading-relaxed text-ink-muted">
+            <span className="font-semibold text-ink">
+              {nutritionTables.noteLabel}{" "}
+            </span>
+            {nutritionTables.note}
+          </p>
         </Container>
       </section>
     </div>

@@ -46,14 +46,14 @@ export function HomeStorefrontView() {
   return (
     <div>
       <HeroSection product={primaryProduct} />
-      <NutritionalHighlightsStrip product={primaryProduct} />
+      <NutritionalHighlightsStrip />
       <BenefitsSplitSection product={primaryProduct} />
       <FormulationSection product={primaryProduct} />
       <PreparationShowcase product={primaryProduct} />
       <FlavourShowcase product={primaryProduct} />
-      <NutritionSpotlightSection product={primaryProduct} />
-      <IngredientsQualitySection product={primaryProduct} />
-      <FaqSection product={primaryProduct} />
+      <NutritionSpotlightSection />
+      <IngredientsQualitySection />
+      <FaqSection />
     </div>
   );
 }
