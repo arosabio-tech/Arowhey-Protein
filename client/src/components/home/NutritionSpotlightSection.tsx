@@ -31,22 +31,33 @@ export function NutritionSpotlightSection() {
     <div id="nutrition">
       {/* Section 9: Studio Flat-Lay Nutrition Overview */}
       <section className="relative overflow-hidden bg-surface">
-        <div className="relative min-h-[520px] sm:min-h-[580px] flex items-center">
+        {/* Tablet & Mobile stacked showcase (preserves ingredient spheres & packs uncropped) */}
+        <div className="relative aspect-[2130/1015] w-full bg-surface lg:hidden">
           <Image
-            src={EDITORIAL_MEDIA_SLOTS.ingredientsFlatlay}
-            alt="Natural protein powder, cacao nibs, saffron strands, green cardamom pods, and milk"
+            src={EDITORIAL_MEDIA_SLOTS.homepageNutritionOverview}
+            alt="AROWHEY++ Chocolate and Kesar Elaichi 300g packs surrounded by chocolate, almonds, milk splash, saffron, green cardamom, and whey protein powder"
             fill
             sizes="100vw"
             className="object-cover object-left"
           />
+        </div>
+
+        <div className="relative lg:min-h-[580px] flex items-center">
+          <Image
+            src={EDITORIAL_MEDIA_SLOTS.homepageNutritionOverview}
+            alt="AROWHEY++ Chocolate and Kesar Elaichi 300g packs surrounded by chocolate, almonds, milk splash, saffron, green cardamom, and whey protein powder"
+            fill
+            sizes="100vw"
+            className="hidden lg:block object-contain object-left"
+          />
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-l from-surface/98 via-surface/90 to-transparent lg:via-surface/72"
+            className="hidden lg:block absolute inset-0 bg-gradient-to-l from-surface via-surface/92 via-[42%] to-transparent"
           />
 
-          <Container className="relative z-10 py-16 sm:py-20">
-            <div className="ml-auto max-w-2xl space-y-6 text-left lg:text-center">
+          <Container className="relative z-10 py-10 sm:py-14 lg:py-20">
+            <div className="ml-auto max-w-2xl lg:max-w-lg space-y-6 text-left lg:text-center">
               <div className="space-y-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-secondary">
                   {nutritionOverview.smallHeading}

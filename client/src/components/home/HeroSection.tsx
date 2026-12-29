@@ -17,31 +17,31 @@ export function HeroSection({ product }: HeroSectionProps) {
   const heroImageUrl =
     product.images[0]?.url ??
     firstVariant?.images[0]?.url ??
-    EDITORIAL_MEDIA_SLOTS.heroChocolate;
+    EDITORIAL_MEDIA_SLOTS.homepageHero;
 
   const isOfficialHero = Boolean(product.images[0]?.url || firstVariant?.images[0]?.url);
   const { hero } = HOMEPAGE_CONTENT;
 
   return (
     <section className="relative overflow-hidden bg-light">
-      {/* Desktop & Tablet Full-Bleed Hero Composition */}
-      <div className="relative hidden md:flex md:min-h-[620px] lg:min-h-[700px] items-center">
+      {/* Desktop Full-Bleed Hero Composition (lg+) */}
+      <div className="relative hidden lg:flex lg:min-h-[680px] xl:min-h-[720px] items-center">
         <Image
           src={heroImageUrl}
           alt={
             isOfficialHero
               ? hero.heading
-              : "Editorial chocolate protein shake presentation for AROWHEY++"
+              : "AROWHEY++ Sugar-Free Whey Protein Powder Chocolate and Kesar Elaichi 300g packs and 33g sachets"
           }
           fill
           priority
           sizes="100vw"
-          className="object-cover object-right"
+          className="object-cover object-right-bottom"
         />
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-light/98 via-light/85 to-transparent lg:via-light/55"
+          className="absolute inset-0 bg-gradient-to-r from-light via-light/92 via-[38%] to-transparent"
         />
 
         <Container className="relative z-10 py-16 lg:py-20">
@@ -49,13 +49,13 @@ export function HeroSection({ product }: HeroSectionProps) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: "easeOut" }}
-            className="max-w-lg space-y-5"
+            className="max-w-md space-y-5"
           >
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-secondary">
               {hero.smallHeading}
             </p>
 
-            <h1 className="font-display text-5xl font-semibold leading-[1.04] tracking-[-0.025em] text-ink lg:text-[3.4rem]">
+            <h1 className="font-display text-5xl font-semibold leading-[1.04] tracking-[-0.025em] text-ink lg:text-[3.15rem] xl:max-w-[410px]">
               {hero.heading}
             </h1>
 
@@ -86,8 +86,8 @@ export function HeroSection({ product }: HeroSectionProps) {
         </Container>
       </div>
 
-      {/* Mobile Stacked Hero Composition (uncropped shake presentation) */}
-      <div className="md:hidden bg-light">
+      {/* Tablet & Mobile Stacked Hero Composition (uncropped pack presentation) */}
+      <div className="lg:hidden bg-light">
         <Container className="pt-10 pb-6 space-y-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-secondary">
             {hero.smallHeading}
@@ -122,18 +122,18 @@ export function HeroSection({ product }: HeroSectionProps) {
           </p>
         </Container>
 
-        <div className="relative aspect-[16/10] w-full">
+        <div className="relative aspect-[16/9] w-full">
           <Image
             src={heroImageUrl}
             alt={
               isOfficialHero
                 ? hero.heading
-                : "Editorial chocolate protein shake presentation for AROWHEY++"
+                : "AROWHEY++ Sugar-Free Whey Protein Powder Chocolate and Kesar Elaichi 300g packs and 33g sachets"
             }
             fill
             priority
             sizes="100vw"
-            className="object-cover object-[76%_center]"
+            className="object-cover object-right-bottom"
           />
         </div>
       </div>

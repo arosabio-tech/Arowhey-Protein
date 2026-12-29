@@ -14,16 +14,16 @@ export function PreparationShowcase({ product }: PreparationShowcaseProps) {
 
   const stepMedia = [
     {
-      image: EDITORIAL_MEDIA_SLOTS.prepStep1,
-      alt: "Taking a glass or mug with lukewarm milk or water",
+      image: EDITORIAL_MEDIA_SLOTS.homepagePrepStep1,
+      alt: "Hand holding a glass of warm milk beside an AROWHEY++ Chocolate 33g sachet",
     },
     {
-      image: EDITORIAL_MEDIA_SLOTS.prepStep2,
-      alt: "Emptying one 33.3g AROWHEY++ sachet into the glass or mug",
+      image: EDITORIAL_MEDIA_SLOTS.homepagePrepStep2,
+      alt: "Emptying one 33.3g AROWHEY++ Chocolate sachet into a glass of milk",
     },
     {
-      image: EDITORIAL_MEDIA_SLOTS.prepStep3,
-      alt: "Stirring thoroughly until the protein powder is properly mixed",
+      image: EDITORIAL_MEDIA_SLOTS.homepagePrepStep3,
+      alt: "Stirring AROWHEY++ chocolate whey protein thoroughly with a spoon until dissolved",
     },
   ];
 

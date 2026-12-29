@@ -6,7 +6,7 @@ import { PriceDisplay } from "@/components/product/PriceDisplay";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { HOMEPAGE_CONTENT } from "@/data/homepageContent";
-import { resolveVariantEditorialImage } from "@/lib/mediaSlots";
+import { EDITORIAL_MEDIA_SLOTS } from "@/lib/mediaSlots";
 import { Product } from "@/types/product";
 
 interface FlavourShowcaseProps {
@@ -25,8 +25,8 @@ export function FlavourShowcase({ product }: FlavourShowcaseProps) {
     return null;
   }
 
-  const backdropUrl = resolveVariantEditorialImage(activeVariant);
-  const isKesar = activeVariant.slug.includes("kesar");
+  const backdropUrl =
+    activeVariant.images[0]?.url ?? EDITORIAL_MEDIA_SLOTS.homepageFlavourShowcase;
   const flavourCopy =
     flavours.variants.find((entry) =>
       activeVariant.slug.toLowerCase().includes(entry.slugMatch),
@@ -37,26 +37,34 @@ export function FlavourShowcase({ product }: FlavourShowcaseProps) {
       aria-label="Flavour showcase"
       className="relative overflow-hidden bg-light text-ink"
     >
-      <div className="relative min-h-[580px] sm:min-h-[640px] flex items-center">
+      {/* Tablet & Mobile stacked showcase (preserves both flavour packs uncropped) */}
+      <div className="relative aspect-[2130/1270] w-full bg-light lg:hidden">
         <Image
-          key={backdropUrl}
           src={backdropUrl}
-          alt={`${activeVariant.flavour} flavour visual presentation for ${product.name}`}
+          alt="AROWHEY++ Chocolate and Kesar Elaichi 300g whey protein packs alongside chocolate and saffron cardamom protein drinks"
           fill
           sizes="100vw"
-          className={`object-cover object-center transition-opacity duration-300 ${
-            isKesar ? "" : "-scale-x-100"
-          }`}
+          className="object-cover object-left"
+        />
+      </div>
+
+      <div className="relative lg:min-h-[640px] flex items-center">
+        <Image
+          src={backdropUrl}
+          alt="AROWHEY++ Chocolate and Kesar Elaichi 300g whey protein packs alongside chocolate and saffron cardamom protein drinks"
+          fill
+          sizes="100vw"
+          className="hidden lg:block object-contain object-left transition-opacity duration-300"
         />
 
         {/* Directional Ice Blue scrim ensuring crisp Deep Navy & Slate Blue contrast */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-l from-light/96 via-light/84 to-transparent"
+          className="hidden lg:block absolute inset-0 bg-gradient-to-l from-light via-light/90 via-[42%] to-transparent"
         />
 
-        <Container className="relative z-10 py-16 sm:py-24">
-          <div className="ml-auto max-w-xl space-y-6">
+        <Container className="relative z-10 py-10 sm:py-14 lg:py-24">
+          <div className="ml-auto max-w-2xl lg:max-w-md xl:max-w-lg space-y-6">
             <div className="space-y-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-secondary">
                 {flavours.smallHeading}

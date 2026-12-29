@@ -92,7 +92,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-surface/98 backdrop-blur">
-      <Container className="flex h-[72px] items-center justify-between gap-4">
+      <Container className="flex h-[72px] items-center justify-between gap-2 sm:gap-4">
         <Link
           href="/"
           className="flex flex-col leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-sm"
@@ -109,7 +109,7 @@ export function Header() {
           <DesktopNavLinksWithActiveState />
         </Suspense>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
           <Suspense
             fallback={
               <Link
@@ -126,7 +126,7 @@ export function Header() {
 
           <Link
             href="/shop"
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-navy transition-colors hover:bg-primary-hover"
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-3.5 sm:px-5 text-sm font-semibold text-navy transition-colors hover:bg-primary-hover"
           >
             Shop
           </Link>

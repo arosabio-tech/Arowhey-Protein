@@ -1,12 +1,15 @@
 import type { Request, Response } from "express";
 import type { ValidatedRequestData } from "../middleware/validateRequest";
 import {
+  loginAdmin,
   loginCustomer,
+  refreshAdminSession,
   refreshCustomerSession,
   registerCustomer,
   requestPasswordReset,
   resendRegistrationOtp,
   resetPasswordWithAuthorization,
+  revokeUserSessionByTokens,
   verifyPasswordResetOtp,
   verifyRegistrationOtp,
 } from "../services/auth.service";
@@ -14,6 +17,7 @@ import { ApiError } from "../utils/ApiError";
 import { createApiResponse } from "../utils/ApiResponse";
 import { asyncHandler } from "../utils/asyncHandler";
 import {
+  ACCESS_COOKIE_NAME,
   REFRESH_COOKIE_NAME,
   RESET_AUTH_COOKIE_NAME,
   clearAuthCookies,
@@ -87,7 +91,30 @@ export const loginHandler = asyncHandler(async (_req: Request, res: Response) =>
   );
 });
 
-export const logoutHandler = asyncHandler(async (_req: Request, res: Response) => {
+export const adminLoginHandler = asyncHandler(async (_req: Request, res: Response) => {
+  const { body } = res.locals.validated as ValidatedRequestData<LoginBody>;
+  const { user, accessToken, refreshToken } = await loginAdmin(body);
+
+  setAuthCookies(res, accessToken, refreshToken);
+
+  res.status(200).json(
+    createApiResponse("Admin signed in successfully.", {
+      user,
+    }),
+  );
+});
+
+export const logoutHandler = asyncHandler(async (req: Request, res: Response) => {
+  const rawAccessToken =
+    typeof req.cookies?.[ACCESS_COOKIE_NAME] === "string"
+      ? req.cookies[ACCESS_COOKIE_NAME]
+      : undefined;
+  const rawRefreshToken =
+    typeof req.cookies?.[REFRESH_COOKIE_NAME] === "string"
+      ? req.cookies[REFRESH_COOKIE_NAME]
+      : undefined;
+
+  await revokeUserSessionByTokens(rawAccessToken, rawRefreshToken);
   clearAuthCookies(res);
   clearResetAuthCookie(res);
 
@@ -111,6 +138,24 @@ export const refreshHandler = asyncHandler(async (req: Request, res: Response) =
 
   res.status(200).json(
     createApiResponse("Session refreshed successfully.", {
+      user,
+    }),
+  );
+});
+
+export const adminRefreshHandler = asyncHandler(async (req: Request, res: Response) => {
+  const rawRefreshToken =
+    typeof req.cookies?.[REFRESH_COOKIE_NAME] === "string"
+      ? req.cookies[REFRESH_COOKIE_NAME]
+      : undefined;
+
+  const { user, accessToken, refreshToken } =
+    await refreshAdminSession(rawRefreshToken);
+
+  setAuthCookies(res, accessToken, refreshToken);
+
+  res.status(200).json(
+    createApiResponse("Admin session refreshed successfully.", {
       user,
     }),
   );

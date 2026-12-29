@@ -95,7 +95,7 @@ export function ProductDetailView() {
       </div>
 
       {/* Primary Product Showcase */}
-      <section className="bg-surface py-10 sm:py-14 lg:py-16">
+      <section className="bg-surface py-6 sm:py-8 lg:py-10">
         <Container>
           <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-6 lg:sticky lg:top-24">

@@ -51,11 +51,11 @@ export function BenefitsSplitSection({ product }: BenefitsSplitSectionProps) {
 
         <div className="relative min-h-[380px] sm:min-h-[460px] lg:min-h-[560px]">
           <Image
-            src={EDITORIAL_MEDIA_SLOTS.prepStep2}
-            alt="Preparing whey protein drink with fresh milk in a glass"
+            src={EDITORIAL_MEDIA_SLOTS.homepageEverydayProtein}
+            alt="Pouring an AROWHEY++ Chocolate 33g whey protein sachet into a glass of milk"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover"
+            className="object-cover object-center"
           />
         </div>
       </section>
@@ -63,32 +63,32 @@ export function BenefitsSplitSection({ product }: BenefitsSplitSectionProps) {
       {/* Section 4: A Better Daily Protein Ritual */}
       <section className="grid lg:grid-cols-2">
         <div className="grid grid-cols-2 gap-1.5 bg-light p-1.5 lg:p-0 lg:gap-2">
-          <div className="relative min-h-[300px] sm:min-h-[420px] lg:min-h-[560px] col-span-1">
+          <div className="relative min-h-[340px] sm:min-h-[646px] lg:min-h-[560px] col-span-1">
             <Image
-              src={EDITORIAL_MEDIA_SLOTS.benefitsRitual}
-              alt="Adult enjoying a daily whey protein shake in sunlit living space"
+              src={EDITORIAL_MEDIA_SLOTS.homepageDailyRitualMain}
+              alt="Multi-generation family enjoying whey protein drinks with AROWHEY++ Kesar Elaichi and Chocolate 300g packs"
               fill
               sizes="(max-width: 1024px) 50vw, 25vw"
-              className="object-cover"
+              className="object-cover object-[center_46%]"
             />
           </div>
           <div className="grid grid-rows-2 gap-1.5 lg:gap-2">
-            <div className="relative min-h-[145px] sm:min-h-[205px]">
+            <div className="relative min-h-[165px] sm:min-h-[320px] lg:min-h-[225px]">
               <Image
-                src={EDITORIAL_MEDIA_SLOTS.prepStep1}
-                alt="Single-serving sachet opened over glass"
+                src={EDITORIAL_MEDIA_SLOTS.homepageDailyRitualChocolate}
+                alt="AROWHEY++ Chocolate 33g sachet beside a glass of blended chocolate whey protein shake"
                 fill
                 sizes="(max-width: 1024px) 50vw, 25vw"
-                className="object-cover"
+                className="object-cover object-[center_45%]"
               />
             </div>
-            <div className="relative min-h-[145px] sm:min-h-[205px]">
+            <div className="relative min-h-[165px] sm:min-h-[225px]">
               <Image
-                src={EDITORIAL_MEDIA_SLOTS.prepStep3}
-                alt="Blended chocolate protein drink ready to serve"
+                src={EDITORIAL_MEDIA_SLOTS.homepageDailyRitualKesar}
+                alt="Opened AROWHEY++ Kesar Elaichi 33g sachet held over a glass of milk with saffron strands and green cardamom pods"
                 fill
                 sizes="(max-width: 1024px) 50vw, 25vw"
-                className="object-cover"
+                className="object-cover object-[center_35%]"
               />
             </div>
           </div>

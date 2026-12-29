@@ -148,3 +148,31 @@ export function resolveSafeNextPath(
   }
   return trimmed;
 }
+
+export function isAdminPanelRole(role: string | null | undefined): boolean {
+  return role === "admin" || role === "staff";
+}
+
+/**
+ * Only permit relative `/admin` destinations (never `/admin/login`) for post-admin-login redirects.
+ */
+export function resolveSafeAdminNextPath(
+  nextParam: string | null | undefined,
+  fallback = "/admin",
+): string {
+  if (!nextParam) return fallback;
+  const trimmed = nextParam.trim();
+  if (
+    !trimmed.startsWith("/admin") ||
+    trimmed.startsWith("//") ||
+    trimmed === "/admin/login" ||
+    trimmed.startsWith("/admin/login?") ||
+    trimmed.startsWith("/admin/login/")
+  ) {
+    return fallback;
+  }
+  if (trimmed.length > 6 && trimmed[6] !== "/" && trimmed[6] !== "?") {
+    return fallback;
+  }
+  return trimmed;
+}

@@ -33,3 +33,29 @@ export function useAuthSession() {
     logout,
   };
 }
+
+export function useAdminAuthSession() {
+  const user = useAuthStore((state) => state.user);
+  const adminSessionStatus = useAuthStore((state) => state.adminSessionStatus);
+  const isLoadingAdminSession = useAuthStore(
+    (state) => state.isLoadingAdminSession,
+  );
+  const adminSessionError = useAuthStore((state) => state.adminSessionError);
+  const ensureAdminSession = useAuthStore((state) => state.ensureAdminSession);
+  const loginAdmin = useAuthStore((state) => state.loginAdmin);
+  const logoutAdmin = useAuthStore((state) => state.logoutAdmin);
+
+  useEffect(() => {
+    void ensureAdminSession(true);
+  }, [ensureAdminSession]);
+
+  return {
+    user,
+    adminSessionStatus,
+    isLoadingAdminSession,
+    adminSessionError,
+    refreshAdminSession: () => ensureAdminSession(true),
+    loginAdmin,
+    logoutAdmin,
+  };
+}

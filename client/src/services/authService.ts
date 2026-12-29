@@ -97,6 +97,39 @@ export async function refreshAuthSession(): Promise<AuthUser> {
   }
 }
 
+export async function loginAdmin(payload: LoginPayload): Promise<AuthUser> {
+  try {
+    const response = await apiClient.post<ApiSuccessResponse<{ user: AuthUser }>>(
+      "/auth/admin/login",
+      payload,
+    );
+    return response.data.data.user;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function logoutAdmin(): Promise<void> {
+  try {
+    await apiClient.post<ApiSuccessResponse<{ loggedOut: boolean }>>(
+      "/auth/admin/logout",
+    );
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
+export async function refreshAdminAuthSession(): Promise<AuthUser> {
+  try {
+    const response = await apiClient.post<ApiSuccessResponse<{ user: AuthUser }>>(
+      "/auth/admin/refresh",
+    );
+    return response.data.data.user;
+  } catch (error) {
+    throw normalizeApiError(error);
+  }
+}
+
 export async function requestForgotPassword(
   payload: ForgotPasswordPayload,
 ): Promise<ForgotPasswordResult> {

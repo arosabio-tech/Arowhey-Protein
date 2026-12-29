@@ -50,21 +50,24 @@ arosa-biotech/
 | `/forgot-password` | Password recovery request page calling the backend reset boundary without exposing tokens |
 | `/reset-password` | Token-based password reset page updating the customer password |
 | `/checkout` | Protected checkout page redirecting unauthenticated visitors to `/login?next=/checkout` while preserving cart items; includes customer details summary, Indian address CRUD, server-side checkout validation (`POST /api/v1/checkout/validate`), Shiprocket shipping placeholder, and Razorpay payment placeholder |
+| `/admin/login` | Admin & staff email/password sign-in page backed by `/api/v1/auth/admin/login` (rejects customer roles) |
+| `/admin` | Protected admin workspace shell (`AdminShell`: desktop persistent / tablet collapsible / mobile drawer sidebar, top header with profile + logout) and Phase 1 Dashboard overview (`GET /api/v1/admin/dashboard`) |
 
 ### Component & Module Structure (`client/src/`)
 | Directory | Contents |
 |---|---|
-| `types/` | `product.ts` (API contracts), `cart.ts` (`CartItem`, `ReconciledCartItem`, `CartSummary`, `AddToCartResult`), `auth.ts` (`AuthUser`, `CustomerAddress`, `CheckoutValidationSummary`) |
+| `types/` | `product.ts` (API contracts), `cart.ts` (`CartItem`, `ReconciledCartItem`, `CartSummary`, `AddToCartResult`), `auth.ts` (`AuthUser`, `CustomerAddress`, `CheckoutValidationSummary`, `AdminDashboardOverview`) |
 | `lib/` | `env.ts`, `apiClient.ts` (`withCredentials: true`), `formatters.ts`, `mediaSlots.ts`, `cartUtils.ts`, `authValidation.ts`, `zodForm.ts` |
-| `services/` | `productService.ts`, `authService.ts`, `addressService.ts`, `checkoutService.ts` |
-| `stores/` | `productStore.ts`, `cartStore.ts` (`localStorage` key `arowhey_cart_v1`), `authStore.ts` (deduplicated `/auth/me` + `/auth/refresh` session cache), `checkoutStore.ts` (customer addresses & authoritative checkout validation state) |
-| `hooks/` | `useProducts.ts`, `useCart.ts`, `useAuth.ts` (`useAuthSession`) |
+| `services/` | `productService.ts`, `authService.ts`, `adminService.ts`, `addressService.ts`, `checkoutService.ts` |
+| `stores/` | `productStore.ts`, `cartStore.ts` (`localStorage` key `arowhey_cart_v1`), `authStore.ts` (deduplicated customer `/auth/me` + admin `/admin/session` & `/auth/admin/refresh` state), `checkoutStore.ts` (customer addresses & authoritative checkout validation state) |
+| `hooks/` | `useProducts.ts`, `useCart.ts`, `useAuth.ts` (`useAuthSession`, `useAdminAuthSession`) |
 | `components/ui/` | Design-system primitives: `Container`, `Button` / `ButtonLink`, `Badge`, `SectionHeading`, `LoadingState`, `ErrorState`, `EmptyState` |
 | `components/layout/` | `AnnouncementBar`, `Header` (`HeaderAuthControl`, `MobileAuthLinks`, live cart count badge, mobile menu), `Footer` |
 | `components/home/` | `HeroSection`, `NutritionalHighlightsStrip`, `BenefitsSplitSection`, `FormulationSection`, `PreparationShowcase`, `FlavourShowcase`, `NutritionSpotlightSection`, `IngredientsQualitySection`, `FaqSection`, `HomeStorefrontView` |
 | `components/shop/` | `ShopView` |
 | `components/cart/` | `CartView`, `CartItemRow`, `CartSummaryPanel`, `CheckoutPlaceholderView` |
 | `components/auth/` | `AuthShell`, `LoginView`, `RegisterView`, `ForgotPasswordView`, `ResetPasswordView` |
+| `components/admin/` | `AdminLoginView`, `AdminShell`, `AdminDashboardView`, `adminNavigation.ts` |
 | `components/checkout/` | `AddressSection` (select/add/edit/delete Indian addresses), `CheckoutView` (protected route guard + server validation summary) |
 | `components/product/` | `ProductCard`, `ProductDetailView`, `ProductGallery`, `FlavourSelector`, `AddToCartControls`, `PriceDisplay`, `FeatureCards`, `BenefitsSection`, `NutritionTable`, `IngredientsSection`, `PreparationSteps`, `SafetyInformation` |
 
@@ -89,9 +92,9 @@ The backend follows a modular layered architecture under `server/src/`:
 |---|---|
 | `config/` | Zod-validated environment configuration (`env.ts`) and MongoDB/Mongoose connection (`database.ts`) |
 | `models/` | Mongoose schemas (`Product`, `ProductVariant`, `User`, `OtpVerification`, `Address`) and indexes |
-| `controllers/` | HTTP request/response orchestration (`health.controller.ts`, `product.controller.ts`, `auth.controller.ts`, `address.controller.ts`, `checkout.controller.ts`) |
-| `services/` | Domain business logic (`health.service.ts`, `product.service.ts`, `auth.service.ts`, `otp.service.ts`, `address.service.ts`, `checkout.service.ts`, `email.service.ts`, `shipping.service.ts`) |
-| `routes/` | Express routers mounted under `/api/v1` (`health`, `products`, `auth`, `addresses`, `checkout`) |
+| `controllers/` | HTTP request/response orchestration (`health.controller.ts`, `product.controller.ts`, `auth.controller.ts`, `admin.controller.ts`, `address.controller.ts`, `checkout.controller.ts`) |
+| `services/` | Domain business logic (`health.service.ts`, `product.service.ts`, `auth.service.ts`, `admin.service.ts`, `otp.service.ts`, `address.service.ts`, `checkout.service.ts`, `email.service.ts`, `shipping.service.ts`) |
+| `routes/` | Express routers mounted under `/api/v1` (`health`, `products`, `auth`, `admin`, `addresses`, `checkout`) |
 | `middleware/` | Centralized `errorHandler`, `notFoundHandler`, `rateLimiter` (`apiRateLimiter`, `authRateLimiter`, `otpEmailRateLimiter`), `validateRequest`, `auth.ts` (`authenticate`, `requireRole`, `csrfOriginGuard`) |
 | `validators/` | Zod schemas for validating auth, OTP, address, checkout, and product requests |
 | `utils/` | Shared helpers (`ApiError`, `ApiResponse`, `asyncHandler`, `auth.ts` for bcrypt + JWT + HTTP-only cookies + OTP HMAC helpers) |

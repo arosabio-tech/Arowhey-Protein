@@ -1,5 +1,7 @@
 import { Router } from "express";
 import {
+  adminLoginHandler,
+  adminRefreshHandler,
   forgotPasswordHandler,
   loginHandler,
   logoutHandler,
@@ -64,6 +66,23 @@ authRouter.post(
 authRouter.post("/logout", csrfOriginGuard, logoutHandler);
 
 authRouter.post("/refresh", authRateLimiter, csrfOriginGuard, refreshHandler);
+
+authRouter.post(
+  "/admin/login",
+  authRateLimiter,
+  csrfOriginGuard,
+  validateRequest({ body: loginBodySchema }),
+  adminLoginHandler,
+);
+
+authRouter.post("/admin/logout", csrfOriginGuard, logoutHandler);
+
+authRouter.post(
+  "/admin/refresh",
+  authRateLimiter,
+  csrfOriginGuard,
+  adminRefreshHandler,
+);
 
 authRouter.get("/me", authenticate, meHandler);
 

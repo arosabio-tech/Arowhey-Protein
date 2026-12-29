@@ -1,5 +1,5 @@
 import { env } from "../config/env";
-import { User, type SafeUser, toSafeUser } from "../models/user.model";
+import { User, type SafeUser, type UserRole, toSafeUser } from "../models/user.model";
 import { ApiError } from "../utils/ApiError";
 import {
   generateResetToken,
@@ -7,6 +7,7 @@ import {
   hashResetToken,
   signAccessToken,
   signRefreshToken,
+  verifyAccessToken,
   verifyPassword,
   verifyRefreshToken,
 } from "../utils/auth";
@@ -212,7 +213,35 @@ export async function resendRegistrationOtp(
   };
 }
 
-export async function loginCustomer(input: LoginBody): Promise<AuthSessionResult> {
+export const ADMIN_PANEL_ROLES: ReadonlySet<UserRole> = new Set([
+  "admin",
+  "staff",
+]);
+
+export function isAdminPanelRole(role: UserRole): boolean {
+  return ADMIN_PANEL_ROLES.has(role);
+}
+
+function issueSessionForUser(userDoc: InstanceType<typeof User>): AuthSessionResult {
+  const user = toSafeUser(userDoc);
+  const accessToken = signAccessToken({
+    userId: user.id,
+    role: user.role,
+    tokenVersion: userDoc.tokenVersion,
+  });
+  const refreshToken = signRefreshToken({
+    userId: user.id,
+    role: user.role,
+    tokenVersion: userDoc.tokenVersion,
+  });
+
+  return { user, accessToken, refreshToken };
+}
+
+async function authenticateVerifiedUser(
+  input: LoginBody,
+  allowedRoles?: ReadonlySet<UserRole>,
+): Promise<AuthSessionResult> {
   const userDoc = await User.findOne({ email: input.email }).select("+passwordHash");
 
   if (!userDoc) {
@@ -236,26 +265,30 @@ export async function loginCustomer(input: LoginBody): Promise<AuthSessionResult
     throw new ApiError(401, "Invalid email address or password.");
   }
 
+  if (allowedRoles && !allowedRoles.has(userDoc.role)) {
+    throw new ApiError(
+      403,
+      "Administrative access required. Customer accounts cannot sign in to the admin panel.",
+    );
+  }
+
   userDoc.lastLoginAt = new Date();
   await userDoc.save();
 
-  const user = toSafeUser(userDoc);
-  const accessToken = signAccessToken({
-    userId: user.id,
-    role: user.role,
-    tokenVersion: userDoc.tokenVersion,
-  });
-  const refreshToken = signRefreshToken({
-    userId: user.id,
-    role: user.role,
-    tokenVersion: userDoc.tokenVersion,
-  });
-
-  return { user, accessToken, refreshToken };
+  return issueSessionForUser(userDoc);
 }
 
-export async function refreshCustomerSession(
+export async function loginCustomer(input: LoginBody): Promise<AuthSessionResult> {
+  return authenticateVerifiedUser(input);
+}
+
+export async function loginAdmin(input: LoginBody): Promise<AuthSessionResult> {
+  return authenticateVerifiedUser(input, ADMIN_PANEL_ROLES);
+}
+
+async function refreshSessionWithToken(
   rawRefreshToken: string | undefined,
+  allowedRoles?: ReadonlySet<UserRole>,
 ): Promise<AuthSessionResult> {
   if (!rawRefreshToken || rawRefreshToken.trim().length === 0) {
     throw new ApiError(401, "Refresh session is missing. Please log in again.");
@@ -278,19 +311,58 @@ export async function refreshCustomerSession(
     throw new ApiError(401, "Account session is unavailable or has been revoked.");
   }
 
-  const user = toSafeUser(userDoc);
-  const accessToken = signAccessToken({
-    userId: user.id,
-    role: user.role,
-    tokenVersion: userDoc.tokenVersion,
-  });
-  const refreshToken = signRefreshToken({
-    userId: user.id,
-    role: user.role,
-    tokenVersion: userDoc.tokenVersion,
-  });
+  if (allowedRoles && !allowedRoles.has(userDoc.role)) {
+    throw new ApiError(
+      403,
+      "Administrative access required to maintain this session.",
+    );
+  }
 
-  return { user, accessToken, refreshToken };
+  return issueSessionForUser(userDoc);
+}
+
+export async function refreshCustomerSession(
+  rawRefreshToken: string | undefined,
+): Promise<AuthSessionResult> {
+  return refreshSessionWithToken(rawRefreshToken);
+}
+
+export async function refreshAdminSession(
+  rawRefreshToken: string | undefined,
+): Promise<AuthSessionResult> {
+  return refreshSessionWithToken(rawRefreshToken, ADMIN_PANEL_ROLES);
+}
+
+export async function revokeUserSessionByTokens(
+  rawAccessToken?: string,
+  rawRefreshToken?: string,
+): Promise<void> {
+  let verified: { sub: string; tv: number } | null = null;
+
+  if (typeof rawAccessToken === "string" && rawAccessToken.trim().length > 0) {
+    try {
+      verified = verifyAccessToken(rawAccessToken);
+    } catch {
+      verified = null;
+    }
+  }
+
+  if (!verified && typeof rawRefreshToken === "string" && rawRefreshToken.trim().length > 0) {
+    try {
+      verified = verifyRefreshToken(rawRefreshToken);
+    } catch {
+      verified = null;
+    }
+  }
+
+  if (!verified) {
+    return;
+  }
+
+  await User.updateOne(
+    { _id: verified.sub, tokenVersion: verified.tv },
+    { $inc: { tokenVersion: 1 } },
+  );
 }
 
 const GENERIC_FORGOT_PASSWORD_MESSAGE =

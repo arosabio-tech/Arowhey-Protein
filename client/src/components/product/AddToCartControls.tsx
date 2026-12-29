@@ -78,10 +78,10 @@ export function AddToCartControls({
         )}
       </div>
 
-      <div className="flex flex-wrap items-stretch gap-3">
+      <div className="flex flex-col gap-3 min-[460px]:flex-row min-[460px]:items-stretch">
         {/* Quantity Stepper */}
         <div
-          className="inline-flex h-12 items-center rounded-lg border border-border-strong bg-light"
+          className="inline-flex h-12 self-start items-center rounded-lg border border-border-strong bg-light min-[460px]:self-auto"
           aria-label="Quantity selector"
         >
           <button
@@ -116,7 +116,7 @@ export function AddToCartControls({
           size="lg"
           disabled={!addable.allowed}
           onClick={handleAddToCart}
-          className="flex-1 min-w-[200px]"
+          className="w-full min-[460px]:flex-1"
           data-testid="add-to-cart-button"
         >
           <ShoppingBag className="h-4 w-4" aria-hidden="true" />

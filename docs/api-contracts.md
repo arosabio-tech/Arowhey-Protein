@@ -209,6 +209,13 @@ All browser auth cookies (`arowhey_access_token` at path `/`, `arowhey_refresh_t
   - Verifies active variants under published active products, stock availability (`409` on out-of-stock/insufficient stock), and confirmed selling prices (`422` when `sellingPrice` or `stockQuantity` is `pending_confirmation`).
   - Computes authoritative `mrpTotal`, `subtotal`, and `savingsTotal` server-side, attaches Shiprocket shipping placeholder (`amount: null`), and sets `orderCreationAllowed: false` until Razorpay/Shiprocket phases.
 
+### Admin Authentication & Workspace Routes (Admin Panel Phase 1)
+- `POST /api/v1/auth/admin/login` *(rate-limited + CSRF origin guarded)*: Verifies credentials, enforces active & verified account status, rejects `"customer"` accounts (`403`) before setting cookies, issues HTTP-only access & refresh cookies (`admin` / `staff`), and returns `{ user }`.
+- `POST /api/v1/auth/admin/refresh` *(rate-limited + CSRF origin guarded)*: Rotates access & refresh cookies for verified `"admin"` / `"staff"` accounts (`403` if customer).
+- `POST /api/v1/auth/admin/logout` *(CSRF origin guarded)*: Increments `tokenVersion` server-side when valid session cookies are present and clears all HTTP-only auth cookies (`200`).
+- `GET /api/v1/admin/session` *(protected: `authenticate` + `requireRole("admin", "staff")`)*: Returns backend-verified `{ user }` for the active admin/staff session (`401` when unauthenticated/expired/revoked, `403` when customer).
+- `GET /api/v1/admin/dashboard` *(protected: `authenticate` + `requireRole("admin", "staff")`)*: Returns `{ admin, phase, modules }` with Phase 1 status and planned module directory (no fabricated sales/inventory metrics).
+
 ---
 
 ## 4. Planned Endpoint Groups (Later Phases)
@@ -217,5 +224,5 @@ All browser auth cookies (`arowhey_access_token` at path `/`, `arowhey_refresh_t
 |---|---|---|
 | Orders & Payments | `/api/v1/orders`, `/api/v1/payments` | Order placement and Razorpay order/signature verification |
 | Shipping | `/api/v1/shipping` | Live Shiprocket PIN serviceability & shipment booking |
-| Admin | `/api/v1/admin` | Protected (`requireRole("admin", "staff")`) catalog, inventory, and order management |
+| Admin Modules | `/api/v1/admin/*` | Protected (`requireRole("admin", "staff")`) catalog, inventory, customer, coupon, and staff management |
 | Webhooks | `/api/v1/webhooks/razorpay`, `/api/v1/webhooks/shiprocket` | Signature-verified asynchronous event handlers |

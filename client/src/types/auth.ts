@@ -164,3 +164,29 @@ export interface CheckoutValidationSummary {
   };
   orderCreationAllowed: false;
 }
+
+export interface AdminPlannedModule {
+  id: string;
+  label: string;
+  description: string;
+  status: "active" | "upcoming";
+  phaseLabel: string;
+  href: string | null;
+}
+
+export interface AdminDashboardOverview {
+  admin: AuthUser;
+  phase: {
+    code: "phase_1";
+    title: string;
+    summary: string;
+  };
+  modules: AdminPlannedModule[];
+}
+
+export type AdminSessionStatus =
+  | "unknown"
+  | "authorized"
+  | "forbidden"
+  | "unauthenticated"
+  | "error";
