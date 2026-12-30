@@ -130,6 +130,8 @@ export function ProductDetailView() {
                     sellingPrice={selectedVariant.sellingPrice}
                     discountedPrice={selectedVariant.discountedPrice}
                     pricingStatus={selectedVariant.pricingStatus}
+                    variantSlug={selectedVariant.slug}
+                    flavour={selectedVariant.flavour}
                   />
                 </div>
               )}

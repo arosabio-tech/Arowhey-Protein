@@ -128,6 +128,7 @@ export function CartView() {
                 <div className="lg:col-span-4">
                   <CartSummaryPanel
                     summary={summary}
+                    items={items}
                     onProceedToCheckout={() => router.push("/checkout")}
                   />
                 </div>

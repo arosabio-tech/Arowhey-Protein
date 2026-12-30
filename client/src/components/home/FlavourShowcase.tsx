@@ -132,6 +132,8 @@ export function FlavourShowcase({ product }: FlavourShowcaseProps) {
                 sellingPrice={activeVariant.sellingPrice}
                 discountedPrice={activeVariant.discountedPrice}
                 pricingStatus={activeVariant.pricingStatus}
+                variantSlug={activeVariant.slug}
+                flavour={activeVariant.flavour}
                 compact
               />
             </div>

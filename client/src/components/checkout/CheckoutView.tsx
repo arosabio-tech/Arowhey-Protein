@@ -18,6 +18,7 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { getDemoDisplayUnitPrice } from "@/config/demoPricing";
 import { useAuthSession } from "@/hooks/useAuth";
 import { useReconciledCart } from "@/hooks/useCart";
 import { formatCurrency } from "@/lib/formatters";
@@ -228,33 +229,64 @@ export function CheckoutView() {
                 ) : (
                   <>
                     <ul className="divide-y divide-border-subtle">
-                      {items.map((entry) => (
-                        <li
-                          key={entry.item.variantId}
-                          className="flex items-start justify-between gap-3 py-3 text-sm"
-                        >
-                          <div>
-                            <p className="font-semibold text-ink">
-                              {entry.item.productName}
-                            </p>
-                            <p className="text-xs text-ink-secondary">
-                              Flavour: {entry.item.flavour} · Qty: {entry.item.quantity}
-                            </p>
-                          </div>
-                          <div className="text-right font-mono text-xs">
-                            <p className="text-ink-muted">
-                              {entry.lineMrpTotal !== null
-                                ? `MRP ${formatCurrency(entry.lineMrpTotal, entry.currency)}`
-                                : "MRP pending"}
-                            </p>
-                            <p className="font-semibold text-ink">
-                              {entry.lineSellingTotal !== null
-                                ? formatCurrency(entry.lineSellingTotal, entry.currency)
-                                : "Price pending"}
-                            </p>
-                          </div>
-                        </li>
-                      ))}
+                      {items.map((entry) => {
+                        const demoUnitPrice =
+                          entry.lineSellingTotal === null
+                            ? getDemoDisplayUnitPrice(
+                                entry.item.variantSlug || entry.item.flavour,
+                              )
+                            : null;
+                        const demoLineTotal =
+                          demoUnitPrice !== null
+                            ? demoUnitPrice * entry.item.quantity
+                            : null;
+
+                        return (
+                          <li
+                            key={entry.item.variantId}
+                            className="flex items-start justify-between gap-3 py-3 text-sm"
+                          >
+                            <div>
+                              <p className="font-semibold text-ink">
+                                {entry.item.productName}
+                              </p>
+                              <p className="text-xs text-ink-secondary">
+                                Flavour: {entry.item.flavour} · Qty: {entry.item.quantity}
+                              </p>
+                            </div>
+                            <div className="text-right font-mono text-xs">
+                              {entry.lineSellingTotal !== null ? (
+                                <>
+                                  <p className="text-ink-muted">
+                                    {entry.lineMrpTotal !== null
+                                      ? `MRP ${formatCurrency(entry.lineMrpTotal, entry.currency)}`
+                                      : "MRP pending"}
+                                  </p>
+                                  <p className="font-semibold text-ink">
+                                    {formatCurrency(entry.lineSellingTotal, entry.currency)}
+                                  </p>
+                                </>
+                              ) : demoLineTotal !== null ? (
+                                <>
+                                  <p className="text-ink-muted">Demo display only</p>
+                                  <p className="font-semibold text-ink">
+                                    {formatCurrency(demoLineTotal, entry.currency)}
+                                  </p>
+                                </>
+                              ) : (
+                                <>
+                                  <p className="text-ink-muted">
+                                    {entry.lineMrpTotal !== null
+                                      ? `MRP ${formatCurrency(entry.lineMrpTotal, entry.currency)}`
+                                      : "MRP pending"}
+                                  </p>
+                                  <p className="font-semibold text-ink">Price pending</p>
+                                </>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
                     </ul>
 
                     {!selectedAddressId ? (

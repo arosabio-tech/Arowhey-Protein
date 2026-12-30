@@ -100,6 +100,8 @@ export function ProductCard({ product }: ProductCardProps) {
               sellingPrice={primaryVariant.sellingPrice}
               discountedPrice={primaryVariant.discountedPrice}
               pricingStatus={primaryVariant.pricingStatus}
+              variantSlug={primaryVariant.slug}
+              flavour={primaryVariant.flavour}
               compact
             />
           )}

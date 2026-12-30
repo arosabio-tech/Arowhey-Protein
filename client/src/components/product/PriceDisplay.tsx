@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
+import { DEMO_PRICING_CONFIG, getDemoDisplayUnitPrice } from "@/config/demoPricing";
 import { formatCurrency } from "@/lib/formatters";
 import { PendingOrConfirmedStatus } from "@/types/product";
 
@@ -8,6 +9,8 @@ interface PriceDisplayProps {
   sellingPrice: number | null;
   discountedPrice?: number | null;
   pricingStatus: PendingOrConfirmedStatus;
+  variantSlug?: string;
+  flavour?: string;
   compact?: boolean;
 }
 
@@ -17,6 +20,8 @@ export function PriceDisplay({
   sellingPrice,
   discountedPrice = null,
   pricingStatus,
+  variantSlug,
+  flavour,
   compact = false,
 }: PriceDisplayProps) {
   const hasConfirmedSellingPrice =
@@ -31,6 +36,28 @@ export function PriceDisplay({
       : sellingPrice;
 
   if (!hasConfirmedSellingPrice || activePrice === null) {
+    const demoDisplayPrice = getDemoDisplayUnitPrice(variantSlug ?? flavour);
+
+    if (demoDisplayPrice !== null) {
+      return (
+        <div className={compact ? "space-y-1.5" : "space-y-2"}>
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <span
+              className={`font-display font-semibold tracking-tight text-ink ${
+                compact ? "text-2xl" : "text-3xl sm:text-4xl"
+              }`}
+            >
+              {formatCurrency(demoDisplayPrice, currency)}
+            </span>
+            <span className="text-xs text-ink-muted">per pack (incl. of all taxes)</span>
+          </div>
+          <div>
+            <Badge tone="warning">{DEMO_PRICING_CONFIG.badgeLabel}</Badge>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className={compact ? "space-y-1.5" : "space-y-2"}>
         <div className="flex flex-wrap items-baseline gap-2.5">

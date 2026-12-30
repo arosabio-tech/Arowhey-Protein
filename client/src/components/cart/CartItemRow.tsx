@@ -4,6 +4,7 @@ import { AlertTriangle, Minus, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
+import { getDemoDisplayUnitPrice } from "@/config/demoPricing";
 import { formatCurrency, getAvailabilityLabel } from "@/lib/formatters";
 import { ReconciledCartItem } from "@/types/cart";
 
@@ -37,6 +38,11 @@ export function CartItemRow({
 
   const canIncrement =
     entry.isAvailableForPurchase && item.quantity < entry.maxOrderQuantity;
+
+  const demoUnitPrice =
+    entry.effectiveUnitPrice === null
+      ? getDemoDisplayUnitPrice(item.variantSlug || item.flavour)
+      : null;
 
   return (
     <article className="flex flex-col gap-5 border-t border-border-subtle bg-surface p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
@@ -121,6 +127,16 @@ export function CartItemRow({
               <p className="text-xs text-ink-muted">
                 {formatCurrency(entry.effectiveUnitPrice, entry.currency)} / pack
               </p>
+            </div>
+          ) : demoUnitPrice !== null ? (
+            <div className="space-y-1">
+              <p className="font-display text-xl font-semibold text-ink">
+                {formatCurrency(demoUnitPrice * item.quantity, entry.currency)}
+              </p>
+              <p className="text-xs text-ink-muted">
+                {formatCurrency(demoUnitPrice, entry.currency)} / pack
+              </p>
+              <Badge tone="warning">Demo display price</Badge>
             </div>
           ) : entry.mrp !== null ? (
             <div className="space-y-1">

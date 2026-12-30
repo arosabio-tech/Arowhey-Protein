@@ -3,18 +3,26 @@
 import { ArrowRight, Lock, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { calculateDemoCartDisplaySummary } from "@/config/demoPricing";
 import { formatCurrency } from "@/lib/formatters";
-import { CartSummary } from "@/types/cart";
+import { CartSummary, ReconciledCartItem } from "@/types/cart";
 
 interface CartSummaryPanelProps {
   summary: CartSummary;
+  items?: ReconciledCartItem[];
   onProceedToCheckout: () => void;
 }
 
 export function CartSummaryPanel({
   summary,
+  items = [],
   onProceedToCheckout,
 }: CartSummaryPanelProps) {
+  const demoSummary =
+    summary.subtotal === null
+      ? calculateDemoCartDisplaySummary(items)
+      : { isDemoActive: false, demoSubtotal: null };
+
   return (
     <aside className="border-t-2 border-navy bg-light p-6 sm:p-8 space-y-6 lg:sticky lg:top-24">
       <div className="space-y-1 border-b border-border-subtle pb-4">
@@ -32,21 +40,36 @@ export function CartSummaryPanel({
           <dd className="font-mono font-semibold text-ink">{summary.totalItemsCount}</dd>
         </div>
 
-        <div className="flex items-center justify-between text-ink-secondary">
-          <dt>Reference MRP Total</dt>
-          <dd className="font-mono text-ink">
-            {summary.mrpTotal !== null
-              ? formatCurrency(summary.mrpTotal, summary.currency)
-              : "Pending catalog sync"}
-          </dd>
-        </div>
+        {demoSummary.isDemoActive ? (
+          <div className="flex items-center justify-between text-ink-secondary">
+            <dt>Pricing Status</dt>
+            <dd>
+              <Badge tone="warning">Demo display only</Badge>
+            </dd>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between text-ink-secondary">
+            <dt>Reference MRP Total</dt>
+            <dd className="font-mono text-ink">
+              {summary.mrpTotal !== null
+                ? formatCurrency(summary.mrpTotal, summary.currency)
+                : "Pending catalog sync"}
+            </dd>
+          </div>
+        )}
 
         <div className="border-t border-border-subtle pt-3 flex items-baseline justify-between">
-          <dt className="font-semibold text-ink">Subtotal</dt>
+          <dt className="font-semibold text-ink">
+            {demoSummary.isDemoActive ? "Demo Display Total" : "Subtotal"}
+          </dt>
           <dd className="text-right">
             {summary.subtotal !== null ? (
               <span className="font-display text-2xl font-semibold text-ink">
                 {formatCurrency(summary.subtotal, summary.currency)}
+              </span>
+            ) : demoSummary.isDemoActive && demoSummary.demoSubtotal !== null ? (
+              <span className="font-display text-2xl font-semibold text-ink">
+                {formatCurrency(demoSummary.demoSubtotal, summary.currency)}
               </span>
             ) : (
               <Badge tone="warning">Pending confirmation</Badge>
