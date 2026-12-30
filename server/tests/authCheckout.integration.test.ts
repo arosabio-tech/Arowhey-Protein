@@ -6,7 +6,6 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import { createApp } from "../src/app";
-import { env } from "../src/config/env";
 import { authenticate, requireRole } from "../src/middleware/auth";
 import { errorHandler } from "../src/middleware/errorHandler";
 import {
@@ -22,17 +21,10 @@ import {
   setEmailTransportForTests,
 } from "../src/services/email.service";
 import { hashPassword } from "../src/utils/auth";
+import { getIsolatedTestMongoUri } from "./testDb";
+import { trustedFetch as fetch } from "./testHttp";
 
-function getIsolatedTestMongoUri(): string {
-  const baseUri = env.MONGODB_URI;
-  if (!baseUri) {
-    throw new Error("MONGODB_URI must be set in server/.env to run integration tests.");
-  }
-
-  const parsed = new URL(baseUri);
-  parsed.pathname = "/arowhey_protein_ecommerce_auth_test";
-  return parsed.toString();
-}
+const SUITE_DB_NAME = "arowhey_protein_ecommerce_auth_test";
 
 function extractCookiesFromResponse(response: Response): Record<string, string> {
   const cookieMap: Record<string, string> = {};
@@ -115,7 +107,7 @@ async function registerAndVerifyCustomer(payload: {
 
 describe("Customer Authentication, Address Ownership & Checkout Validation API", () => {
   before(async () => {
-    const testUri = getIsolatedTestMongoUri();
+    const testUri = getIsolatedTestMongoUri(SUITE_DB_NAME);
     await mongoose.connect(testUri, { serverSelectionTimeoutMS: 5000 });
     await Promise.all([
       User.syncIndexes(),
@@ -171,21 +163,27 @@ describe("Customer Authentication, Address Ownership & Checkout Validation API",
 
   after(async () => {
     setEmailTransportForTests(null);
+    if (mongoose.connection.readyState === 1) {
+      await Promise.all([
+        OtpVerification.deleteMany({}),
+        Address.deleteMany({}),
+        User.deleteMany({}),
+        ProductVariant.deleteMany({}),
+        Product.deleteMany({}),
+      ]);
+      await mongoose.disconnect();
+    }
     await Promise.all([
-      OtpVerification.deleteMany({}),
-      Address.deleteMany({}),
-      User.deleteMany({}),
-      ProductVariant.deleteMany({}),
-      Product.deleteMany({}),
-    ]);
-    await mongoose.disconnect();
-    await Promise.all([
-      new Promise<void>((resolve, reject) => {
-        server.close((err) => (err ? reject(err) : resolve()));
-      }),
-      new Promise<void>((resolve, reject) => {
-        adminCheckServer.close((err) => (err ? reject(err) : resolve()));
-      }),
+      server
+        ? new Promise<void>((resolve, reject) => {
+            server.close((err) => (err ? reject(err) : resolve()));
+          })
+        : Promise.resolve(),
+      adminCheckServer
+        ? new Promise<void>((resolve, reject) => {
+            adminCheckServer.close((err) => (err ? reject(err) : resolve()));
+          })
+        : Promise.resolve(),
     ]);
   });
 

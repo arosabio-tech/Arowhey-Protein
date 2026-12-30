@@ -181,11 +181,13 @@ export function generateResetToken(): { rawToken: string; tokenHash: string } {
   };
 }
 
-function baseCookieOptions(): CookieOptions {
+export function getAuthCookieOptions(
+  isProduction: boolean = env.NODE_ENV === "production",
+): CookieOptions {
   return {
     httpOnly: true,
-    sameSite: "lax",
-    secure: env.NODE_ENV === "production",
+    sameSite: isProduction ? "none" : "lax",
+    secure: isProduction,
   };
 }
 
@@ -194,7 +196,7 @@ export function setAuthCookies(
   accessToken: string,
   refreshToken: string,
 ): void {
-  const base = baseCookieOptions();
+  const base = getAuthCookieOptions();
 
   res.cookie(ACCESS_COOKIE_NAME, accessToken, {
     ...base,
@@ -210,7 +212,7 @@ export function setAuthCookies(
 }
 
 export function clearAuthCookies(res: Response): void {
-  const base = baseCookieOptions();
+  const base = getAuthCookieOptions();
 
   res.clearCookie(ACCESS_COOKIE_NAME, {
     ...base,
@@ -225,7 +227,7 @@ export function clearAuthCookies(res: Response): void {
 
 export function setResetAuthCookie(res: Response, rawToken: string): void {
   res.cookie(RESET_AUTH_COOKIE_NAME, rawToken, {
-    ...baseCookieOptions(),
+    ...getAuthCookieOptions(),
     path: "/api/v1/auth/reset-password",
     maxAge: RESET_AUTH_TTL_MS,
   });
@@ -233,7 +235,7 @@ export function setResetAuthCookie(res: Response, rawToken: string): void {
 
 export function clearResetAuthCookie(res: Response): void {
   res.clearCookie(RESET_AUTH_COOKIE_NAME, {
-    ...baseCookieOptions(),
+    ...getAuthCookieOptions(),
     path: "/api/v1/auth/reset-password",
   });
 }

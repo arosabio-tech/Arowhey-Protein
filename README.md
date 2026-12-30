@@ -60,13 +60,14 @@ cp server/.env.example server/.env
 Variables:
 - `NODE_ENV` — `development`, `test`, or `production` (default: `development`)
 - `PORT` — HTTP server port (default: `5000`)
-- `MONGODB_URI` — MongoDB connection string (optional in `development` for health-check smoke tests; required in `production`)
+- `MONGODB_URI` — Runtime MongoDB connection string (optional in `development` for health-check smoke tests; required in `production`)
+- `TEST_MONGODB_URI` — Dedicated isolated MongoDB URI required when running server integration tests (`npm --prefix server test`); integration tests never fall back to `MONGODB_URI`
 - `CORS_ORIGIN` — Allowed frontend origin(s), comma-separated (default: `http://localhost:3000`)
 - `RATE_LIMIT_WINDOW_MS` — Rate-limit window in milliseconds (default: `900000`)
 - `RATE_LIMIT_MAX` — Max requests per window per IP (default: `100`)
-- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN` — JWT authentication settings
+- `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN` — JWT authentication settings (`JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` must be persistent, cryptographically random, min 32-char strings provisioned outside source control so sessions survive server restarts; required in `production`)
 - `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` — Backend-only Brevo Transactional Email settings for 6-digit registration & password reset OTPs (required in production; never expose in Vercel/frontend env)
-- `OTP_EXPIRY_MINUTES`, `OTP_RESEND_COOLDOWN_SECONDS`, `OTP_MAX_ATTEMPTS`, `OTP_HASH_SECRET` — OTP validity (default `5` min), cooldown (`60` s), max attempts (`5`), and HMAC secret override
+- `OTP_EXPIRY_MINUTES`, `OTP_RESEND_COOLDOWN_SECONDS`, `OTP_MAX_ATTEMPTS`, `OTP_HASH_SECRET` — OTP validity (default `5` min), cooldown (`60` s), max attempts (`5`), and dedicated persistent HMAC secret (`OTP_HASH_SECRET` should be provisioned persistently outside source control in client/production environments)
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` — *(Phase 2+)* Cloudinary credentials
 - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` — *(Phase 2+)* Razorpay credentials
 - `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, `SHIPROCKET_WEBHOOK_TOKEN` — *(Phase 2+)* Shiprocket credentials
@@ -103,14 +104,14 @@ npm --prefix client run type-check
 # Development server with watch mode
 npm --prefix server run dev
 
-# Seed AROWHEY++ product & variants (idempotent)
+# Seed AROWHEY++ product & variants (idempotent; preserves client-managed SKUs, pricing, stock, images, and active status on repeat runs)
 npm --prefix server run seed:products
 
 # Compile TypeScript & run production build
 npm --prefix server run build
 npm --prefix server run start
 
-# Code quality & test checks
+# Code quality & test checks (integration suites require TEST_MONGODB_URI pointing to an isolated test DB)
 npm --prefix server run lint
 npm --prefix server run type-check
 npm --prefix server test

@@ -6,18 +6,21 @@ import { env } from "./config/env";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { apiRateLimiter } from "./middleware/rateLimiter";
 import { v1Router } from "./routes";
+import { parseAllowedOrigins } from "./utils/origins";
 
 export function createApp(): Application {
   const app = express();
 
-  const allowedOrigins = env.CORS_ORIGIN.split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  // Render terminates TLS at a single reverse proxy hop; trusting exactly 1 hop
+  // preserves real client IP extraction for rate limiting without trusting spoofed chains.
+  app.set("trust proxy", 1);
+
+  const allowedOrigins = parseAllowedOrigins(env.CORS_ORIGIN);
 
   app.use(helmet());
   app.use(
     cors({
-      origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
+      origin: allowedOrigins.length > 0 ? allowedOrigins : false,
       credentials: true,
     }),
   );

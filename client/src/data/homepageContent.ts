@@ -60,11 +60,9 @@ export const HOMEPAGE_CONTENT = {
   },
   hero: {
     smallHeading: "PROTEIN FOR EVERY BODY",
-    heading: "AROWHEY++ Sugar-Free Whey Protein Powder",
+    heading: "AROWHEY++ – Protein for Every Body.",
     paragraphs: [
-      "Make everyday nutrition simple with AROWHEY++ Concentrated Whey Protein with Amino Acid. Each 33.3g serving provides 13.33g of whey protein, sourced from an 80% concentrated whey protein ingredient, along with 9 essential amino acids, vitamins and minerals.",
-      "Built around quality whey protein nutrition, AROWHEY++ offers a convenient way to complement your daily nutritional routine.",
-      "Designed for convenient daily nutrition, AROWHEY++ comes in individual sachets with a sugar-free and sweetener-free formulation.",
+      "Make everyday nutrition easier with easy-to-digest, 80% concentrated whey protein, enhanced with pepsin, 9 essential amino acids, vitamins and minerals. Sugar-free and sweetener-free nutrition to support muscle health, bone strength and overall wellness.",
     ],
     primaryCta: "Explore AROWHEY++",
     secondaryCta: "Shop Now",
@@ -72,107 +70,97 @@ export const HOMEPAGE_CONTENT = {
   },
   everydayNutrition: {
     smallHeading: "HEALTH & NUTRITION – PROTEIN SUPPLEMENT",
-    heading: "Everyday Protein Nutrition, Made Simple",
+    heading: "Everyday Nutrition, Made Simple",
     paragraphs: [
-      "AROWHEY++ is a concentrated whey protein supplement designed to complement your daily nutritional routine. Each serving combines whey protein with 9 essential amino acids, selected vitamins, minerals and other nutritional components.",
-      "With 13.33g of whey protein in every 33.3g sachet, AROWHEY++ offers a convenient way to include protein in your everyday diet.",
-      "Its sugar-free and sweetener-free formulation makes it a suitable option for those looking for a protein supplement without added sugar or sweeteners.",
-      "Whether you are maintaining an active lifestyle or looking to complement your daily protein intake, AROWHEY++ makes everyday nutrition convenient.",
+      "AROWHEY++ combines concentrated whey protein, essential amino acids, vitamins and minerals to complement your daily nutritional routine. Its convenient sachets and sugar-free, sweetener-free formulation make everyday protein intake simple.",
     ],
     highlights: [
-      "80% Concentrated Whey Protein Ingredient",
-      "13.33g Whey Protein Per Serving",
+      "80% Concentrated Whey Protein",
       "9 Essential Amino Acids",
-      "Essential Vitamins and Minerals",
-      "Sugar-Free Formulation",
-      "Sweetener-Free Formulation",
+      "Essential Vitamins & Minerals",
+      "Enhanced with Pepsin",
+      "Sugar-Free & Sweetener-Free",
       "Convenient Single-Serving Sachets",
     ],
-    ctaLabel: "Explore Full Details",
+    ctaLabel: "Explore Product Details",
   },
   dailyRitual: {
-    heading: "A Better Daily Protein Ritual with AROWHEY++",
+    heading: "Make Everyday Nutrition Convenient",
     paragraphs: [
-      "Good nutrition starts with consistent everyday habits. AROWHEY++ combines concentrated whey protein, essential amino acids, vitamins and minerals in a convenient single-serving format.",
-      "Make it part of your daily nutritional routine and complement your balanced diet with convenient protein nutrition.",
+      "AROWHEY++ brings together whey protein and essential nutrients in convenient 20g sachets to complement your balanced diet and everyday nutritional needs.",
     ],
     benefits: [
       {
-        title: "Supports Muscle Health",
-        description:
-          "Protein contributes to the maintenance of muscle mass and supports normal muscle function.",
+        title: "Protein Nutrition",
+        description: "13.33g whey protein per serving.",
       },
       {
-        title: "Complements Muscle Recovery Nutrition",
-        description:
-          "Provides 13.33g of whey protein per serving to complement protein intake as part of an active lifestyle.",
+        title: "Essential Amino Acids",
+        description: "Provides 9 essential amino acids through whey protein.",
       },
       {
-        title: "Essential Amino Acid Nutrition",
-        description:
-          "Whey serves as a source of 9 essential amino acids that the body needs through dietary intake.",
+        title: "Essential Vitamins",
+        description: "Includes vitamins A, B-complex, C and D.",
       },
       {
-        title: "Supports Normal Growth and Development",
-        description:
-          "Protein and selected minerals contribute to normal growth and development as part of a balanced diet.",
+        title: "Essential Minerals",
+        description: "Includes calcium, magnesium, iron, zinc and other minerals.",
       },
       {
-        title: "Supports Everyday Nutritional Requirements",
-        description:
-          "Includes selected vitamins and minerals to complement daily nutritional intake.",
+        title: "Convenient Serving",
+        description: "Individually packed for easy preparation.",
       },
     ] satisfies HomepageBenefitItem[],
     ctaLabel: "Discover AROWHEY++",
   },
   targetedNutrition: {
-    smallHeading: "SUPPLIED BENEFITS & FEATURES",
-    heading: "Targeted Nutrition Across Every Serving",
+    smallHeading: "NUTRITION & PRODUCT FEATURES",
+    heading: "Essential Nutrition in Every Serving",
     description:
-      "Every serving of AROWHEY++ combines whey protein, essential amino acids, vitamins and minerals to complement your everyday nutritional requirements.",
+      "AROWHEY++ combines concentrated whey protein with essential amino acids, vitamins and minerals.",
     items: [
       {
         number: "01",
-        title: "Whey Protein Nutrition",
-        description: "Provides 13.33g of whey protein per 33.3g serving.",
+        title: "Concentrated Whey Protein",
+        description: "13.33g whey protein per 20g serving.",
       },
       {
         number: "02",
         title: "9 Essential Amino Acids",
-        description: "Whey serves as a source of 9 essential amino acids.",
+        description: "Supports everyday protein nutrition.",
       },
       {
         number: "03",
         title: "Vitamin A",
-        description: "Provides 610 mcg of Vitamin A per serving.",
+        description: "Included for nutritional support.",
       },
       {
         number: "04",
-        title: "Vitamin B3",
-        description: "Provides 16.67mg of Vitamin B3 per serving.",
+        title: "B-Complex Vitamins",
+        description: "Includes B1, B2, B3, B6 and B12.",
       },
       {
         number: "05",
-        title: "Vitamin B2",
-        description: "Provides 1.50mg of Vitamin B2 per serving.",
+        title: "Vitamin C & D",
+        description: "Complements daily nutritional intake.",
       },
       {
         number: "06",
-        title: "Vitamin B6",
-        description: "Provides 0.53mg of Vitamin B6 per serving.",
+        title: "Essential Minerals",
+        description: "Includes calcium, magnesium, iron, zinc and more.",
       },
       {
         number: "07",
-        title: "Vitamin C",
-        description: "Provides 27.67mg of Vitamin C per serving.",
+        title: "Pepsin",
+        description: "Included as part of the formulation.",
       },
       {
         number: "08",
-        title: "Essential Minerals",
-        description:
-          "Includes calcium, chloride, magnesium, zinc, iron, manganese, potassium and sodium.",
+        title: "Sugar-Free & Sweetener-Free",
+        description: "No added sugar or sweeteners.",
       },
     ] satisfies HomepageTargetedItem[],
+    ctaLabel: "Explore Nutritional Information",
   },
   formulation: {
     smallHeading: "PRODUCT FORMULATION",

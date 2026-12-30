@@ -3,6 +3,7 @@ import { env } from "../config/env";
 import { User, type SafeUser, type UserRole, toSafeUser } from "../models/user.model";
 import { ApiError } from "../utils/ApiError";
 import { ACCESS_COOKIE_NAME, verifyAccessToken } from "../utils/auth";
+import { normalizeOrigin, parseAllowedOrigins } from "../utils/origins";
 
 export type AuthenticatedUser = SafeUser;
 
@@ -12,14 +13,8 @@ declare module "express-serve-static-core" {
   }
 }
 
-function getAllowedOrigins(): Set<string> {
-  const origins = env.CORS_ORIGIN.split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-  if (env.FRONTEND_URL) {
-    origins.push(env.FRONTEND_URL.trim());
-  }
-  return new Set(origins);
+export function getAllowedOrigins(): Set<string> {
+  return new Set(parseAllowedOrigins(env.CORS_ORIGIN, env.FRONTEND_URL));
 }
 
 export async function authenticate(
@@ -85,16 +80,11 @@ export function csrfOriginGuard(
     return;
   }
 
-  const secFetchSite = req.headers["sec-fetch-site"];
-  if (secFetchSite === "cross-site") {
-    next(new ApiError(403, "Cross-site state-changing requests are not permitted."));
-    return;
-  }
-
   const allowedOrigins = getAllowedOrigins();
   const origin = req.headers.origin;
-  if (typeof origin === "string" && origin.length > 0) {
-    if (!allowedOrigins.has(origin)) {
+  if (typeof origin === "string" && origin.trim().length > 0) {
+    const normalizedOrigin = normalizeOrigin(origin);
+    if (!normalizedOrigin || !allowedOrigins.has(normalizedOrigin)) {
       next(new ApiError(403, "Request origin is not permitted."));
       return;
     }
@@ -103,18 +93,24 @@ export function csrfOriginGuard(
   }
 
   const referer = req.headers.referer;
-  if (typeof referer === "string" && referer.length > 0) {
-    try {
-      const refererOrigin = new URL(referer).origin;
-      if (!allowedOrigins.has(refererOrigin)) {
-        next(new ApiError(403, "Request referer origin is not permitted."));
-        return;
-      }
-    } catch {
+  if (typeof referer === "string" && referer.trim().length > 0) {
+    const refererOrigin = normalizeOrigin(referer);
+    if (!refererOrigin) {
       next(new ApiError(403, "Invalid request referer."));
       return;
     }
+    if (!allowedOrigins.has(refererOrigin)) {
+      next(new ApiError(403, "Request referer origin is not permitted."));
+      return;
+    }
+    next();
+    return;
   }
 
-  next();
+  next(
+    new ApiError(
+      403,
+      "Origin or Referer header is required for state-changing requests.",
+    ),
+  );
 }

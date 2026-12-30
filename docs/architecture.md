@@ -99,15 +99,16 @@ The backend follows a modular layered architecture under `server/src/`:
 | `validators/` | Zod schemas for validating auth, OTP, address, checkout, and product requests |
 | `utils/` | Shared helpers (`ApiError`, `ApiResponse`, `asyncHandler`, `auth.ts` for bcrypt + JWT + HTTP-only cookies + OTP HMAC helpers) |
 | `templates/` | Transactional HTML & plain-text email templates (`otpEmails.ts`) |
-| `seeds/` | Idempotent AROWHEY++ product & variant seed script (`seedProducts.ts`) |
+| `seeds/` | Idempotent AROWHEY++ product & variant seed script (`seedProducts.ts`; preserves client-managed operational fields via `$setOnInsert`) |
 | `webhooks/` | Reserved for Razorpay and Shiprocket webhooks in later phases |
 
-### Production & Email OTP Environment Configuration
+### Production, Test Isolation & Email OTP Environment Configuration
 
 - **Local Development (`server/.env` & `client/.env.local`):**
-  - `server/.env` configures `MONGODB_URI`, `CORS_ORIGIN`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` (`AROWHEY++`), `OTP_EXPIRY_MINUTES` (`5`), `OTP_RESEND_COOLDOWN_SECONDS` (`60`), `OTP_MAX_ATTEMPTS` (`5`), and optional `OTP_HASH_SECRET`.
+  - `server/.env` configures `MONGODB_URI`, optional `TEST_MONGODB_URI` (isolated test database for `npm test`; never falls back to `MONGODB_URI`), `CORS_ORIGIN`, persistent `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` (min 32 chars; omitting them in non-production falls back to ephemeral per-process secrets that invalidate sessions on restart), `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` (`AROWHEY++`), `OTP_EXPIRY_MINUTES` (`5`), `OTP_RESEND_COOLDOWN_SECONDS` (`60`), `OTP_MAX_ATTEMPTS` (`5`), and persistent `OTP_HASH_SECRET`.
   - `client/.env.local` sets `NEXT_PUBLIC_API_URL` (e.g., `http://localhost:5055/api/v1`).
 - **Production Backend Hosting (Dedicated Node.js host):**
-  - Configure `NODE_ENV=production`, `MONGODB_URI` (Atlas), `CORS_ORIGIN`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` (verified sender in Brevo), `BREVO_SENDER_NAME`, and `OTP_*` policies. `env.ts` rejects production startup if `BREVO_API_KEY` or `BREVO_SENDER_EMAIL` is missing.
+  - Configure `NODE_ENV=production`, `MONGODB_URI` (Atlas), `CORS_ORIGIN`, persistent >=32-char `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`, dedicated persistent `OTP_HASH_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` (verified sender in Brevo), `BREVO_SENDER_NAME`, and `OTP_*` policies outside source control (host secret store / `.env`). `env.ts` rejects production startup if `MONGODB_URI`, >=32-char JWT secrets, `BREVO_API_KEY`, or `BREVO_SENDER_EMAIL` are missing.
+  - Keep `TEST_MONGODB_URI` strictly pointed at a disposable test database/cluster in CI or developer environments — never point `TEST_MONGODB_URI` at the client/production cluster or database.
 - **Production Frontend Hosting (Vercel):**
   - Set `NEXT_PUBLIC_API_URL` to the deployed backend `/api/v1` base URL (plus public keys such as `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` / `NEXT_PUBLIC_RAZORPAY_KEY_ID` when integrated). **Never** place `BREVO_API_KEY` or `OTP_HASH_SECRET` in Vercel frontend environment variables.

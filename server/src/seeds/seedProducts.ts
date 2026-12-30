@@ -9,9 +9,16 @@ export interface SeedProductsResult {
 }
 
 export async function seedArowheyProduct(): Promise<SeedProductsResult> {
+  // Operational visibility and media fields are initialized on insert only so
+  // repeated seeding never overwrites client-managed publishing or image state.
+  const { images, isPublished, isActive, ...catalogProductFields } = AROWHEY_PRODUCT_DATA;
+
   const product = await Product.findOneAndUpdate(
     { slug: AROWHEY_PRODUCT_DATA.slug },
-    { $set: AROWHEY_PRODUCT_DATA },
+    {
+      $set: catalogProductFields,
+      $setOnInsert: { images, isPublished, isActive },
+    },
     {
       upsert: true,
       new: true,
@@ -23,12 +30,38 @@ export async function seedArowheyProduct(): Promise<SeedProductsResult> {
   const variants: ProductVariantDocument[] = [];
 
   for (const variantData of AROWHEY_VARIANTS_DATA) {
+    // Protect client-managed operational pricing, SKU, inventory, media, and
+    // active status during re-seeding by applying defaults only on initial insert.
+    const {
+      sku,
+      skuStatus,
+      sellingPrice,
+      discountedPrice,
+      pricingStatus,
+      stockQuantity,
+      availabilityStatus,
+      images: variantImages,
+      isActive: variantIsActive,
+      ...catalogVariantFields
+    } = variantData;
+
     const variant = await ProductVariant.findOneAndUpdate(
       { productId: product._id, slug: variantData.slug },
       {
         $set: {
-          ...variantData,
+          ...catalogVariantFields,
           productId: product._id,
+        },
+        $setOnInsert: {
+          sku,
+          skuStatus,
+          sellingPrice,
+          discountedPrice,
+          pricingStatus,
+          stockQuantity,
+          availabilityStatus,
+          images: variantImages,
+          isActive: variantIsActive,
         },
       },
       {

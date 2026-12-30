@@ -8,17 +8,10 @@ import { createApp } from "../src/app";
 import { env } from "../src/config/env";
 import { User } from "../src/models";
 import { hashPassword } from "../src/utils/auth";
+import { getIsolatedTestMongoUri } from "./testDb";
+import { trustedFetch as fetch } from "./testHttp";
 
-function getIsolatedAdminTestMongoUri(): string {
-  const baseUri = env.MONGODB_URI;
-  if (!baseUri) {
-    throw new Error("MONGODB_URI must be set in server/.env to run integration tests.");
-  }
-
-  const parsed = new URL(baseUri);
-  parsed.pathname = "/arowhey_protein_ecommerce_admin_test";
-  return parsed.toString();
-}
+const SUITE_DB_NAME = "arowhey_protein_ecommerce_admin_test";
 
 function extractCookiesFromResponse(response: Response): Record<string, string> {
   const cookieMap: Record<string, string> = {};
@@ -59,7 +52,7 @@ let baseUrl: string;
 
 describe("Admin Authentication, RBAC & Session Lifecycle API", () => {
   before(async () => {
-    const testUri = getIsolatedAdminTestMongoUri();
+    const testUri = getIsolatedTestMongoUri(SUITE_DB_NAME);
     await mongoose.connect(testUri, { serverSelectionTimeoutMS: 5000 });
     await User.syncIndexes();
 
@@ -78,9 +71,13 @@ describe("Admin Authentication, RBAC & Session Lifecycle API", () => {
   });
 
   after(async () => {
-    await mongoose.connection.dropDatabase();
-    await mongoose.disconnect();
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    if (mongoose.connection.readyState === 1) {
+      await mongoose.connection.dropDatabase();
+      await mongoose.disconnect();
+    }
+    if (server) {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 
   it("authenticates admin and staff accounts via /auth/admin/login and grants /admin/session and /admin/dashboard", async () => {

@@ -10,17 +10,10 @@ import {
   type TransactionalEmailRequest,
   setEmailTransportForTests,
 } from "../src/services/email.service";
+import { getIsolatedTestMongoUri } from "./testDb";
+import { trustedFetch as fetch } from "./testHttp";
 
-function getIsolatedOtpTestMongoUri(): string {
-  const baseUri = env.MONGODB_URI;
-  if (!baseUri) {
-    throw new Error("MONGODB_URI must be set in server/.env to run integration tests.");
-  }
-
-  const parsed = new URL(baseUri);
-  parsed.pathname = "/arowhey_protein_ecommerce_otp_test";
-  return parsed.toString();
-}
+const SUITE_DB_NAME = "arowhey_protein_ecommerce_otp_test";
 
 function extractCookiesFromResponse(response: Response): Record<string, string> {
   const cookieMap: Record<string, string> = {};
@@ -69,7 +62,7 @@ let shouldFailBrevo = false;
 
 describe("Brevo Email OTP Authentication (Registration & Password Recovery)", () => {
   before(async () => {
-    const testUri = getIsolatedOtpTestMongoUri();
+    const testUri = getIsolatedTestMongoUri(SUITE_DB_NAME);
     await mongoose.connect(testUri, { serverSelectionTimeoutMS: 5000 });
     await Promise.all([User.syncIndexes(), OtpVerification.syncIndexes()]);
 
@@ -98,11 +91,15 @@ describe("Brevo Email OTP Authentication (Registration & Password Recovery)", ()
 
   after(async () => {
     setEmailTransportForTests(null);
-    await Promise.all([OtpVerification.deleteMany({}), User.deleteMany({})]);
-    await mongoose.disconnect();
-    await new Promise<void>((resolve, reject) => {
-      server.close((err) => (err ? reject(err) : resolve()));
-    });
+    if (mongoose.connection.readyState === 1) {
+      await Promise.all([OtpVerification.deleteMany({}), User.deleteMany({})]);
+      await mongoose.disconnect();
+    }
+    if (server) {
+      await new Promise<void>((resolve, reject) => {
+        server.close((err) => (err ? reject(err) : resolve()));
+      });
+    }
   });
 
   it("sends hashed registration OTP via Brevo, blocks unverified login, activates account once verified, and prevents concurrent/repeat OTP reuse", async () => {

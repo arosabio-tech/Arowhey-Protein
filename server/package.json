@@ -11,6 +11,7 @@
     "start": "node dist/server.js",
     "type-check": "tsc --noEmit",
     "lint": "eslint src",
+    "db:verify": "tsx src/scripts/verifyDatabase.ts",
     "seed:products": "tsx src/seeds/seedProducts.ts",
     "test": "tsx --test tests/*.test.ts"
   },

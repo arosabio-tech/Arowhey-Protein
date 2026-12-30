@@ -16,6 +16,7 @@ const envSchema = z
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     PORT: z.coerce.number().int().positive().default(5000),
     MONGODB_URI: optionalNonEmptyString,
+    TEST_MONGODB_URI: optionalNonEmptyString,
     CORS_ORIGIN: z.string().trim().min(1).default("http://localhost:3000"),
     RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
     RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),

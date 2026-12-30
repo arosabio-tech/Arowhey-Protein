@@ -158,6 +158,12 @@ export function BenefitsSplitSection({ product }: BenefitsSplitSectionProps) {
               </article>
             ))}
           </div>
+
+          <div className="pt-2">
+            <ButtonLink href="/#nutrition" variant="primary" size="md">
+              {targetedNutrition.ctaLabel}
+            </ButtonLink>
+          </div>
         </Container>
       </section>
     </div>

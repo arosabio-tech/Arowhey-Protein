@@ -4,28 +4,19 @@ import { AddressInfo } from "node:net";
 import { after, before, beforeEach, describe, it } from "node:test";
 import mongoose from "mongoose";
 import { createApp } from "../src/app";
-import { env } from "../src/config/env";
 import { Product, ProductVariant } from "../src/models";
 import { AROWHEY_PRODUCT_DATA, AROWHEY_VARIANTS_DATA } from "../src/seeds/arowheyProduct.data";
 import { seedArowheyProduct } from "../src/seeds/seedProducts";
+import { getIsolatedTestMongoUri } from "./testDb";
 
-function getIsolatedTestMongoUri(): string {
-  const baseUri = env.MONGODB_URI;
-  if (!baseUri) {
-    throw new Error("MONGODB_URI must be set in server/.env to run integration tests.");
-  }
-
-  const parsed = new URL(baseUri);
-  parsed.pathname = "/arowhey_protein_ecommerce_test";
-  return parsed.toString();
-}
+const SUITE_DB_NAME = "arowhey_protein_ecommerce_test";
 
 let server: http.Server;
 let baseUrl: string;
 
 describe("Product & Variant persistence and public API integration", () => {
   before(async () => {
-    const testUri = getIsolatedTestMongoUri();
+    const testUri = getIsolatedTestMongoUri(SUITE_DB_NAME);
     await mongoose.connect(testUri, { serverSelectionTimeoutMS: 5000 });
     await Product.syncIndexes();
     await ProductVariant.syncIndexes();
@@ -45,12 +36,16 @@ describe("Product & Variant persistence and public API integration", () => {
   });
 
   after(async () => {
-    await ProductVariant.deleteMany({});
-    await Product.deleteMany({});
-    await mongoose.disconnect();
-    await new Promise<void>((resolve, reject) => {
-      server.close((err) => (err ? reject(err) : resolve()));
-    });
+    if (mongoose.connection.readyState === 1) {
+      await ProductVariant.deleteMany({});
+      await Product.deleteMany({});
+      await mongoose.disconnect();
+    }
+    if (server) {
+      await new Promise<void>((resolve, reject) => {
+        server.close((err) => (err ? reject(err) : resolve()));
+      });
+    }
   });
 
   it("seeds one AROWHEY++ product and two variants idempotently without duplicates", async () => {
@@ -266,5 +261,82 @@ describe("Product & Variant persistence and public API integration", () => {
       `${baseUrl}/products/${AROWHEY_PRODUCT_DATA.slug}/variants?availability=invalid`,
     );
     assert.equal(invalidAvailabilityRes.status, 400);
+  });
+
+  it("preserves client-managed operational fields on repeated seeding", async () => {
+    const { product } = await seedArowheyProduct();
+
+    await Product.updateOne(
+      { _id: product._id },
+      {
+        $set: {
+          images: [
+            {
+              url: "https://res.cloudinary.com/demo/image/upload/arowhey-main.jpg",
+              alt: "AROWHEY++ pack",
+              isPrimary: true,
+              sortOrder: 0,
+            },
+          ],
+          isPublished: false,
+          isActive: false,
+        },
+      },
+    );
+
+    await ProductVariant.updateOne(
+      { productId: product._id, slug: "chocolate" },
+      {
+        $set: {
+          sku: "AROWHEY-CHOC-300G",
+          skuStatus: "confirmed",
+          sellingPrice: 1199,
+          discountedPrice: 1099,
+          pricingStatus: "confirmed",
+          stockQuantity: 42,
+          availabilityStatus: "in_stock",
+          images: [
+            {
+              url: "https://res.cloudinary.com/demo/image/upload/chocolate.jpg",
+              alt: "Chocolate variant",
+              isPrimary: true,
+              sortOrder: 0,
+            },
+          ],
+          isActive: false,
+        },
+      },
+    );
+
+    await seedArowheyProduct();
+
+    const updatedProduct = await Product.findById(product._id).lean();
+    assert.ok(updatedProduct);
+    assert.equal(updatedProduct.isPublished, false);
+    assert.equal(updatedProduct.isActive, false);
+    assert.equal(updatedProduct.images.length, 1);
+    assert.equal(
+      updatedProduct.images[0].url,
+      "https://res.cloudinary.com/demo/image/upload/arowhey-main.jpg",
+    );
+
+    const updatedVariant = await ProductVariant.findOne({
+      productId: product._id,
+      slug: "chocolate",
+    }).lean();
+    assert.ok(updatedVariant);
+    assert.equal(updatedVariant.sku, "AROWHEY-CHOC-300G");
+    assert.equal(updatedVariant.skuStatus, "confirmed");
+    assert.equal(updatedVariant.sellingPrice, 1199);
+    assert.equal(updatedVariant.discountedPrice, 1099);
+    assert.equal(updatedVariant.pricingStatus, "confirmed");
+    assert.equal(updatedVariant.stockQuantity, 42);
+    assert.equal(updatedVariant.availabilityStatus, "in_stock");
+    assert.equal(updatedVariant.isActive, false);
+    assert.equal(updatedVariant.images.length, 1);
+    assert.equal(
+      updatedVariant.images[0].url,
+      "https://res.cloudinary.com/demo/image/upload/chocolate.jpg",
+    );
   });
 });
